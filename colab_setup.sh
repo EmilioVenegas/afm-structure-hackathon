@@ -23,17 +23,14 @@ if [ ! -d Graph-AFM ]; then
 fi
 
 pip install -q pyopencl scikit-image h5py imageio
-# OpenCL: expose the NVIDIA ICD if the driver ships it; pocl (CPU) stays as a slow fallback
-apt-get install -qq -y ocl-icd-libopencl1 clinfo pocl-opencl-icd > /dev/null
-mkdir -p /etc/OpenCL/vendors
-if ldconfig -p | grep -q libnvidia-opencl; then echo libnvidia-opencl.so.1 > /etc/OpenCL/vendors/nvidia.icd; fi
+# OpenCL: Colab GPU runtimes already expose the 'NVIDIA CUDA' platform; no apt packages needed
 python - <<'EOF'
 import pyopencl as cl
 for p in cl.get_platforms():
     print('OpenCL platform:', p.name, [d.name for d in p.get_devices()])
 EOF
 
-[ -f /content/download.zip ] && mkdir -p hrafm && unzip -qo /content/download.zip -d hrafm
+if [ -f /content/download.zip ]; then mkdir -p hrafm && unzip -qo /content/download.zip -d hrafm; else echo "WARNING: /content/download.zip missing (real data not unpacked)"; fi
 cd Graph-AFM/scripts
 python -c "
 import sys; sys.path.append('../src')
