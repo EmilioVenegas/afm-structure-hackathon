@@ -37,7 +37,7 @@
 <ul>
   <li>The input is a set of grey-scale pictures of one molecule, taken at different tip heights. We want to know which atoms it has and how they connect.</li>
   <li>We turned the question around: for each candidate molecule we <b>simulate</b> what its pictures would look like, then see which simulation best matches the real ones.</li>
-  <li>On two molecules with known structure the true one came out first, but one of those wins is narrow, and the results on the actual unknown molecules are <b>not yet convincing</b> (section 7).</li>
+  <li>On two molecules with known structure the true one came out first, but one of those wins is narrow. On the unknown samples one (TOAT_exp) gives a plausible, clear match and the three meteorite samples do <b>not</b> (section 7).</li>
 </ul>
 </div>
 
@@ -106,18 +106,21 @@
 </table>
 <p>Note: the searched runs used only the first 150 and 300 files of the list (2 reference molecules plus 148 or 298 ring-fused ones, up to 7 or 8 rings), not all 1,101. The true molecule was not forced into the refinement pass; it was already first in pass 1.</p>
 
-<h3>The meteorite samples (full list of 1,101)</h3>
-<p>These are the real goal, and so far the results do <b>not</b> look trustworthy:</p>
+<h3>The unknown samples (full list of 1,101)</h3>
 <table>
-<tr><th>Sample</th><th>Top candidate</th><th>Score / z</th><th>Pixel size chosen</th></tr>
-<tr><td>meteorite1</td><td>4-ring molecule</td><td>0.421 / 5.2</td><td>0.095 (edge of the searched range)</td></tr>
-<tr><td>meteorite2</td><td>8-ring molecule</td><td>0.485 / 3.6</td><td>0.095 (edge of the range)</td></tr>
-<tr><td>meteorite0</td><td>8-ring molecule</td><td>0.372 / 4.5</td><td>0.155 (the other edge)</td></tr>
+<tr><th>Sample</th><th>Top candidate</th><th>Score / z (next best)</th><th>Pixel size chosen</th><th>Verdict</th></tr>
+<tr><td>TOAT_exp</td><td>6-ring triangular cluster</td><td>0.777 / 5.7 (0.662)</td><td>0.11</td><td><span class="ok">plausible</span>: clear margin, interior of the picture matches (figure below)</td></tr>
+<tr><td>meteorite1</td><td>4-ring molecule</td><td>0.421 / 5.2 (0.400)</td><td>0.095 (edge of the searched range)</td><td><span class="bad">not trusted</span>: matches the outline only</td></tr>
+<tr><td>meteorite2</td><td>8-ring molecule</td><td>0.485 / 3.6 (0.482)</td><td>0.095 (edge of the range)</td><td><span class="bad">not trusted</span>: matches a streak artifact</td></tr>
+<tr><td>meteorite0</td><td>8-ring molecule</td><td>0.372 / 4.5 (0.369)</td><td>0.155 (the other edge)</td><td><span class="bad">not trusted</span>: scores within 0.003 of the runner-up, scale at the range edge</td></tr>
 </table>
+<p>"TOAT_exp" is the only unknown sample where the top candidate stands clearly apart. Its score (0.777) is the highest of any run, above the 0.60 we got for the known PTCDA, and the picture is a compact triangular cluster of rings that the 6-ring triangular candidate reproduces. We have not checked this against the real TOAT structure, and the sibling folder <code>TOAT-Cl-2Br</code> (which has Cl and Br atoms our list cannot represent) has not been run.</p>
+<figure><img src="img/toat_top1.png" alt="TOAT_exp real slice, best simulated match, overlay, candidate structure"><figcaption>TOAT_exp, top candidate. Left to right: real slice, simulated best pose, overlay (red real, green simulated), and the candidate's atoms (grey carbon, white hydrogen). The three bright corner rings in the real picture are brighter than in the simulation, but the layout of the ring centres agrees.</figcaption></figure>
+<figure><img src="img/met2_top1.png" alt="meteorite2 real slice, best simulated match, overlay, candidate structure"><figcaption>meteorite2, top candidate, as a counter-example. The real slice used for the match is dominated by a short dark streak (an imaging artifact), and the simulation lines up with that streak. The torn look of the simulated panel is the correlation shifting the image around its edges. This match is not evidence of a molecule.</figcaption></figure>
 <ul>
-  <li>The chosen pixel size sits at the limit of the range we searched, on opposite sides for different samples. That usually means the true scale is outside the range or the match is not real.</li>
-  <li>The runners-up score close to the winner (for example 0.421 vs 0.400 for meteorite1), and the images show long ladders that may need more than 8 rings, which the list cannot represent.</li>
-  <li><b>Do not read these as identified structures.</b> They are placeholders until the checks below are done. The TOAT run (triangular molecules with Cl and Br, outside our list) had not finished when this was written.</li>
+  <li>For all three meteorite samples the chosen pixel size sits at the limit of the range we searched (opposite sides for different samples), and the runners-up score almost as high as the winner. That usually means the true scale is outside the range, or the match is not real.</li>
+  <li>For meteorite1 the candidate reproduces the bean-shaped outline, but the real interior shows wavy features that are not a pattern of hexagonal rings. These samples are long ladders that may need more than 8 rings or different ring types, which the list cannot represent.</li>
+  <li><b>Do not read any meteorite entry as an identified structure.</b></li>
 </ul>
 
 <h2>8. What is still missing</h2>
