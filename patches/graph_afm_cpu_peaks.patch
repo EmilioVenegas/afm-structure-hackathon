@@ -1,0 +1,37 @@
+diff --git a/src/utils.py b/src/utils.py
+index 5deadcb..3dba0c4 100755
+--- a/src/utils.py
++++ b/src/utils.py
+@@ -13,7 +13,7 @@ from scipy.stats import multivariate_normal
+ from skimage import feature, measure
+ 
+ from c.bindings import match_template_pool
+-from cuda.bindings import match_template as match_template_cuda, ccl, find_label_min
++# (cuda peak-finding extension disabled in this checkout, see find_gaussian_peaks)
+ 
+ elements = ['H' , 'He', 
+             'Li', 'Be',  'B',  'C',  'N',  'O',  'F', 'Ne', 
+@@ -661,15 +661,14 @@ def find_gaussian_peaks(pos_dist, box_borders, match_threshold=0.7, std=0.3, met
+         raise ValueError(f'Unknown matching method `{method}`.')
+ 
+     if isinstance(pos_dist, torch.Tensor):
+-        if pos_dist.device == torch.device('cpu'):
+-            xyzs, matches, labels = _find_peaks_cpu(pos_dist.numpy(), box_borders,
+-                match_threshold, std, method)
+-            xyzs = [torch.from_numpy(xyz).type(pos_dist.dtype) for xyz in xyzs]
+-            matches = torch.from_numpy(matches).type(pos_dist.dtype)
+-            labels = torch.from_numpy(labels).type(pos_dist.dtype)
+-        else:
+-            xyzs, matches, labels = _find_peaks_cuda(pos_dist, box_borders,
+-                match_threshold, std, method)
++        # Local patch: no nvcc here, and a site-packages `cuda` package shadows src/cuda.
++        # Run the CPU path and move the results back to the input device.
++        dev, dt = pos_dist.device, pos_dist.dtype
++        xyzs, matches, labels = _find_peaks_cpu(pos_dist.detach().cpu().numpy(), box_borders,
++            match_threshold, std, method)
++        xyzs = [torch.from_numpy(xyz).type(dt).to(dev) for xyz in xyzs]
++        matches = torch.from_numpy(matches).type(dt).to(dev)
++        labels = torch.from_numpy(labels).type(dt).to(dev)
+     else:
+         xyzs, matches, labels = _find_peaks_cpu(pos_dist, box_borders,
+             match_threshold, std, method)
