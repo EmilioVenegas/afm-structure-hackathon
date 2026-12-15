@@ -22,6 +22,10 @@ if [ ! -d Graph-AFM ]; then
   (cd Graph-AFM && bash build.sh)
 fi
 
+# numpy 2: `ndarray != []` now raises instead of returning a bool (idempotent, runs on every setup)
+sed -i -E 's/\(mol_array := mol\.array\(xyz=True, class_weights=True\)\) != \[\]/len(mol_array := mol.array(xyz=True, class_weights=True)) > 0/' \
+  Graph-AFM/src/data_loading.py Graph-AFM/src/models.py
+
 pip install -q pyopencl scikit-image h5py imageio
 # OpenCL: Colab GPU runtimes already expose the 'NVIDIA CUDA' platform; no apt packages needed
 python - <<'EOF'
