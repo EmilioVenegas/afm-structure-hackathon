@@ -5,7 +5,11 @@ For each trial: pick a polyhex truth, simulate it at a random tip distance, rota
 random pixel scale, add real-scan artifacts (finetune.augment), write 8 PNG slices to hrafm/_sim/<trial>/,
 then run rank_candidates.py against a library of the truth + random other candidates.
 
-usage: python sim_recovery.py <n_trials> <library_size>
+usage: python sim_recovery.py <n_trials> <library_size> [leave_out]
+
+With `leave_out`, the truth and its duplicate twins (library/dedup.json) are removed from the library, so the
+result is the top-hit score / margin / z of a WRONG answer that merely looks closest. Margin and z are
+computed from stage-1 scores over distinct molecules.
 """
 import glob, json, os, random, shutil, subprocess, sys
 import numpy as np
@@ -23,17 +27,23 @@ from finetune import augment  # noqa: E402
 
 def main():
     n_trials, lib_size = int(sys.argv[1]), int(sys.argv[2])
+    leave_out = len(sys.argv) > 3 and sys.argv[3] == 'leave_out'
+    canon = json.load(open(os.path.join(HERE, 'library', 'dedup.json')))['canon']
+    tag = 'loo' if leave_out else 'simrec'
     random.seed(7); np.random.seed(7)
     env = oclu.OCLEnvironment(i_platform=0); FFcl.init(env); oclr.init(env)
     af = AFMulator(pixPerAngstrome=20, lvec=np.array([[0, 0, 0], [24, 0, 0], [0, 24, 0], [0, 0, 6.]]),
                    scan_dim=(192, 192, 20), scan_window=((2, 2, 6), (26, 26, 8)), amplitude=1.0, df_steps=10, initFF=True)
     af.npbc = (0, 0, 0)
     lib = sorted(glob.glob(os.path.join(HERE, 'library', 'polyhex', 'poly[5-8]_*.xyz')))
-    simroot = os.path.join(HERE, '..', 'hrafm', '_sim'); shutil.rmtree(simroot, ignore_errors=True)
+    simname = '_sim_loo' if leave_out else '_sim'
+    simroot = os.path.join(HERE, '..', 'hrafm', simname); shutil.rmtree(simroot, ignore_errors=True)
     results = []
     for t in range(n_trials):
         truth = random.choice(lib)
-        others = random.sample([p for p in lib if p != truth], lib_size - 1)
+        twins = {n for n, c in canon.items() if c == canon[os.path.basename(truth)]}
+        pool = [p for p in lib if os.path.basename(p) not in twins]
+        others = random.sample(pool, lib_size - (0 if leave_out else 1))
         d = random.uniform(4.9, 5.5); px = random.choice([0.11, 0.125, 0.14]); ang = random.uniform(0, 360); mir = random.random() < 0.5
         gen = InverseAFMtrainer(af, [], [truth], batch_size=1, distAbove=d, iZPPs=[8], Qs=[[-10, 20, -10, 0]], QZs=[[0.1, 0, -0.1, 0]])
         X, _, _ = next(iter(gen)); x = X[0][0].copy()               # (192,192,10)
@@ -50,22 +60,28 @@ def main():
             sl = (sl - sl.min()) / (sl.max() - sl.min() + 1e-6) * 255
             Image.fromarray(sl.T.astype(np.uint8)).save(os.path.join(d_dir, f'{k:02d}.png'))
         libdir = os.path.join(simroot, f'lib{t:02d}'); os.makedirs(libdir)
-        for p in [truth] + others:
+        for p in ([] if leave_out else [truth]) + others:
             os.symlink(os.path.abspath(p), os.path.join(libdir, os.path.basename(p)))
-        out = os.path.join(HERE, 'runs', f'simrec_{t:02d}.json')
-        cmd = [sys.executable, os.path.join(HERE, 'rank_candidates.py'), f'_sim/sim{t:02d}', os.path.join(libdir, '*.xyz'), out,
+        out = os.path.join(HERE, 'runs', f'{tag}_{t:02d}.json')
+        cmd = [sys.executable, os.path.join(HERE, 'rank_candidates.py'), f'{simname}/sim{t:02d}', os.path.join(libdir, '*.xyz'), out,
                '--truth', os.path.basename(truth)[:-4], '--refine', '20']
         subprocess.run(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-        r = json.load(open(out))['final']
+        J = json.load(open(out)); r = J['final']
         names = [row[0] for row in r]
         rank = names.index(os.path.basename(truth)) + 1 if os.path.basename(truth) in names else None
         top = r[0]
+        s1 = {k: v for k, v in J['stage1'].items() if canon.get(k, k) == k}   # distinct molecules only
+        sc = np.array([v[0] for v in s1.values()]); order = sorted(s1, key=lambda k: -s1[k][0])
+        margin1 = s1[order[0]][0] - s1[order[1]][0]; z1 = (s1[order[0]][0] - sc.mean()) / sc.std()
         results.append(dict(trial=t, truth=os.path.basename(truth), rank=rank, true_px=px, true_d=d, best_px=top[3], top=top[0],
-                            top_score=top[1], second_score=r[1][1], z=top[6]))
+                            top_score=top[1], second_score=r[1][1], z=top[6], stage1_top=s1[order[0]][0], stage1_margin=margin1, stage1_z=z1, leave_out=leave_out))
         print(results[-1], flush=True)
-        json.dump(results, open(os.path.join(HERE, 'runs', 'sim_recovery.json'), 'w'))
-    ranks = [r['rank'] for r in results if r['rank']]
-    print(f'top-1 {sum(r == 1 for r in ranks)}/{len(results)}  top-3 {sum(r <= 3 for r in ranks)}/{len(results)}')
+        json.dump(results, open(os.path.join(HERE, 'runs', f'{tag}_summary.json'), 'w'))
+    if leave_out:
+        print('leave-out: wrong-answer stage-1 margin', [round(r['stage1_margin'], 3) for r in results], 'z', [round(r['stage1_z'], 1) for r in results])
+    else:
+        ranks = [r['rank'] for r in results if r['rank']]
+        print(f'top-1 {sum(r == 1 for r in ranks)}/{len(results)}  top-3 {sum(r <= 3 for r in ranks)}/{len(results)}')
 
 
 if __name__ == '__main__':

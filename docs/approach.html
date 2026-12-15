@@ -125,9 +125,22 @@
   <li><b>Do not read any meteorite entry as an identified structure.</b></li>
 </ul>
 
+<h3>How a wrong answer looks (truth held out)</h3>
+<p>The key risk is a molecule that is not on the list still getting a confident-looking top hit. To see what that looks like, I removed the true molecule from two of the earlier runs and read off the best remaining candidate (first-pass scores, distinct molecules only):</p>
+<table>
+<tr><th>Case</th><th>Top score</th><th>z-score</th><th>Margin over the next molecule</th></tr>
+<tr><td>PTCDA, true molecule removed (146 candidates)</td><td>0.516</td><td>4.0</td><td>0.010</td></tr>
+<tr><td>H2Pc, true molecule removed (291 candidates)</td><td>0.332</td><td>3.4</td><td>0.001</td></tr>
+<tr><td>PTCDA, true molecule present</td><td>0.604</td><td>5.8</td><td>0.087</td></tr>
+<tr><td>H2Pc, true molecule present</td><td>0.400</td><td>7.2</td><td>0.068</td></tr>
+<tr><td>TOAT_exp</td><td>0.764</td><td>5.9</td><td>0.111</td></tr>
+<tr><td>meteorite0 / 1 / 2</td><td>0.361 / 0.407 / 0.465</td><td>4.0 / 4.4 / 2.9</td><td>0.008 / 0.011 / 0.001</td></tr>
+</table>
+<p>A wrong answer in these two cases sits only 0.001 to 0.010 above the runner-up, while a correct one sits 0.07 to 0.09 above. By that rule TOAT_exp looks like a true-molecule case and the three meteorite samples look like wrong answers. This rests on two held-out cases with different list sizes, so it is a hypothesis, not a calibrated threshold. A leave-one-out test on simulated stacks (<code>sim_recovery.py ... leave_out</code>) is written but has not been run, and the first-pass z-scores here are not comparable between lists of different size.</p>
+
 <h2>8. What is still missing</h2>
 <ul>
-  <li><b>A recovery test with known answers and realistic damage.</b> Take molecules from the list, simulate their stacks, add blur, noise and shading, resize and rotate them, and measure how often the true one is ranked first or in the top three. The script exists (<code>sim_recovery.py</code>) but has not been run. Its result decides how much the z-score can be trusted.</li>
+  <li><b>A recovery test with known answers and realistic damage.</b> Take molecules from the list, simulate their stacks, add blur, noise and shading, resize and rotate them, and measure how often the true one is ranked first or in the top three. The script exists (<code>sim_recovery.py</code>); only 2 of 12 trials finished (both ranked the true molecule first, with the right pixel size). Its result decides how much the z-score can be trusted.</li>
   <li><b>A wider pixel-size range and a larger list</b>: more rings, side groups (acid, hydroxyl, methyl), ring nitrogens.</li>
   <li><b>Cross-checking</b> the meteorite candidates against the chemical formulas the paper measured by mass spectrometry, which would rule many candidates out.</li>
   <li>The video, the 1 to 2 page summary and the Miro team card.</li>
