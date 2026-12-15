@@ -70,7 +70,11 @@ def main():
         names = [row[0] for row in r]
         rank = names.index(os.path.basename(truth)) + 1 if os.path.basename(truth) in names else None
         top = r[0]
-        s1 = {k: v for k, v in J['stage1'].items() if canon.get(k, k) == k}   # distinct molecules only
+        s1, seen_c = {}, set()   # distinct molecules: first-seen member of each duplicate group present in THIS trial's library
+        for k, v in J['stage1'].items():
+            c = canon.get(k, k)
+            if c not in seen_c:
+                seen_c.add(c); s1[k] = v
         sc = np.array([v[0] for v in s1.values()]); order = sorted(s1, key=lambda k: -s1[k][0])
         margin1 = s1[order[0]][0] - s1[order[1]][0]; z1 = (s1[order[0]][0] - sc.mean()) / sc.std()
         results.append(dict(trial=t, truth=os.path.basename(truth), rank=rank, true_px=px, true_d=d, best_px=top[3], top=top[0],
