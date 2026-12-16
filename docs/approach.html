@@ -509,11 +509,17 @@ Decision: ACCEPT skeleton if (margin &ge; 0.07 AND z &ge; 4.0); otherwise ABSTAI
   <li><b>Molecule size.</b> A segmentation-based size measurement underestimated the known PTCDA by about 30% (9.8&times;5.1 &Aring; against 13.9&times;7.3 &Aring; for the padded structure), so it is reported as a diagnostic and not used to reject candidates.</li>
 </ul>
 <p><b>Geometry correction.</b> Gas-phase conformers of single-bond-linked ring chains were 2.7&ndash;8.5 &Aring; thick, while the simulation box is 6 &Aring; tall and the tip only senses the top ~1 &Aring;. The earlier proposal tests in &sect;7.5 used such conformers, which partly explains their poor scores. All further runs use planar copies or copies with heavy-atom corrugation compressed to &le;0.8 &Aring;, as expected for molecules adsorbed on Cu(111).</p>
-<p><b>Running now:</b> the label-free raw stacks (meteorite1 restricted to the clean 203&times;205 frames) against 2,323 candidates: the fused-hexagon list, 600 single-bond-linked aromatic chains (2&ndash;4 units such as biphenyl, terphenyl, naphthyl-phenanthrene and fluorenyl chains, built with RDKit) in planar and adsorbed geometries, and the planar/adsorbed proposals. Results will be added here.</p>
+<p><b>Raw stacks against 2,323 candidates</b> (label-free stacks from the raw &Delta;f arrays, true pixel size fixed, meteorite1 restricted to its clean 203&times;205 frames; the fused-hexagon list, 600 single-bond-linked aromatic chains of 2&ndash;4 units in planar and Cu(111)-flattened geometries, and the planar/flattened transcribed proposals; 1,655 distinct molecules after merging conformers):</p>
+<table>
+  <tr><th>Sample</th><th>Top distinct molecule (score)</th><th>Runner-up (score)</th><th>First-pass margin / z</th><th>Best transcribed proposal</th><th>Decision</th></tr>
+  <tr><td>meteorite1 (molecule 13)</td><td>ring chain <code>bi_0059</code> (0.507)</td><td>fused 8-ring <code>poly8_0568</code> (0.506)</td><td>+0.003 / 2.6</td><td>0.493</td><td><span class="bad">abstain</span></td></tr>
+  <tr><td>meteorite2 (molecule 6)</td><td>fused 7-ring <code>poly7_0018</code> (0.595)</td><td>ring chain <code>bi_0076</code> (0.589)</td><td>+0.002 / 2.9</td><td>0.543</td><td><span class="bad">abstain</span></td></tr>
+</table>
+<p>Widening the library to single-bond-linked chains, using the clean raw data and the measured scale did not produce a confident answer: the top molecules are separated by 0.001&ndash;0.006, which is the wrong-answer regime, and the fused-ring and chain families score almost identically. The flattened versions of the authors' proposals score below both. Our conclusion for the meteorites is unchanged and now much better supported: <b>the data do not single out a structure from any of these candidate families</b>, including the published proposals, so the correct output is to abstain.</p>
 
 <h2 id="s8">8. What is running now &amp; next steps</h2>
 <ul>
-  <li><b>Raw-stack meteorite ranking (running, local GPU):</b> see the end of &sect;7.6.</li>
+  <li><b>Raw-stack meteorite ranking:</b> done, see the end of &sect;7.6 (abstain on both).</li>
   <li><b>Hard-mode calibration (local GPU, resumes after the raw-stack run):</b> 40 trials with perturbed physics and out-of-library truths; 4 finished so far, all in-library truths ranked first but with margins 0.026&ndash;0.046, below the acceptance threshold. The Saarland GPU cluster that was meant to run these in parallel is unreachable (SSH blocked for our address; admin ticket needed), so the trials run overnight on the laptop.</li>
   <li><b>Submission:</b> 1&ndash;2 page summary (drafted), 2-minute video (script drafted), Miro team card.</li>
 </ul>
