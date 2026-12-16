@@ -460,7 +460,7 @@ Decision: ACCEPT skeleton if (margin &ge; 0.07 AND z &ge; 4.0); otherwise ABSTAI
 <h2 id="s8">8. What is running now &amp; next steps</h2>
 <ul>
   <li><b>Hard-mode calibration (running now on GPU, <code>hard_recovery.py</code>):</b> Perturbed tip stiffness, small molecular tilt, extra Gaussian blur, coloured labels, continuous pixel size, and <b>true out-of-library truths</b> (flat real organic molecules from the Graph-AFM database that are not polyhexes) &mdash; directly addressing the same-simulator limitation of the 12+12 trials and tightening the false-accept upper bound.</li>
-  <li><b>Independent pixel-size estimate:</b> Measuring nearest-neighbor ring-centre spacing directly from the sharpest real slice (checked against PTCDA's known <code>0.125 &Aring;/px</code> and H2Pc) as a physics cross-check on the correlation-chosen scale.</li>
+  <li><b>Independent pixel-size estimate (tried, not usable):</b> Ring-centre spacing from the sharpest slice gave 0.076 to 0.083 &Aring;/px for PTCDA, whose true value is 0.125, so it cannot serve as a cross-check. It did agree for H2Pc (0.139 to 0.153 vs 0.14 from correlation) and roughly for TOAT_exp (0.095 to 0.104 vs 0.11), but one failure on the only known-scale sample rules it out. The blob detector probably locks onto structures larger than single rings; this was not debugged further.</li>
   <li><b>Optional locked-pose heteroatom/group control:</b> Testing constrained group addition on a fixed skeleton with PTCDA as a strict pass/fail control before making any heteroatom claim on <code>TOAT_exp</code>.</li>
   <li><b>Submission deliverables:</b> 1&ndash;2 page summary, presentation video, and Miro team card.</li>
 </ul>
