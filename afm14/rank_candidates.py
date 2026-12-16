@@ -155,8 +155,12 @@ def correlate(sim_f, rfft, angles, mirror_flags):
     return torch.stack(out)
 
 
+TIP = dict(klat=0.25, qscale=1.0, amp=1.0, blur=1.5)   # lateral CO stiffness [N/m], tip quadrupole scale, oscillation amplitude [A], sim blur [px]
+
+
 def simulate(af, path, d):
-    gen = InverseAFMtrainer(af, [], [path], batch_size=1, distAbove=d, iZPPs=[8], Qs=[[-10, 20, -10, 0]], QZs=[[0.1, 0, -0.1, 0]])
+    q = TIP['qscale']
+    gen = InverseAFMtrainer(af, [], [path], batch_size=1, distAbove=d, iZPPs=[8], Qs=[[-10 * q, 20 * q, -10 * q, 0]], QZs=[[0.1, 0, -0.1, 0]])
     X, _, _ = next(iter(gen))
     return torch.from_numpy(np.ascontiguousarray(X[0][0].transpose(2, 1, 0))).float().to(DEV)
 
@@ -176,6 +180,10 @@ def main():
     ap.add_argument('--list', default=None, help='text file with candidate basenames to use (subset)')
     ap.add_argument('--size', default=None, help="keep only frames of this size, e.g. 270x270 (one scan window = one pixel size)")
     ap.add_argument('--order', default=None, choices=['free', 'mono'], help='mono: matched simulated heights must follow the real stack order')
+    ap.add_argument('--klat', type=float, default=TIP['klat'], help='lateral CO-tip stiffness, N/m')
+    ap.add_argument('--qscale', type=float, default=TIP['qscale'], help='scale of the tip quadrupole charge')
+    ap.add_argument('--amp', type=float, default=TIP['amp'], help='oscillation amplitude, A')
+    ap.add_argument('--blur', type=float, default=TIP['blur'], help='Gaussian blur of simulated slices, px')
     a = ap.parse_args()
     CFG.update(CFGS[a.cfg])
     if a.size: CFG['frame_size'] = tuple(int(v) for v in a.size.split('x'))
@@ -187,11 +195,13 @@ def main():
         if CFG['lock_xy'] or CFG['sign'] != 'abs':
             raise SystemExit('--order mono is implemented for the per-slice-shift |NCC| scorer (config C) only')
         CFG['order'] = 'mono'
-    print('config', CFG, flush=True)
+    TIP.update(klat=a.klat, qscale=a.qscale, amp=a.amp, blur=a.blur)
+    print('config', CFG, 'tip', TIP, flush=True)
     env = oclu.OCLEnvironment(i_platform=0); FFcl.init(env); oclr.init(env)
     af = AFMulator(pixPerAngstrome=20, lvec=np.array([[0, 0, 0], [24, 0, 0], [0, 24, 0], [0, 0, 6.]]),
-                   scan_dim=(SIZE, SIZE, 20), scan_window=((2, 2, 6), (26, 26, 8)), amplitude=1.0, df_steps=10, initFF=True)
+                   scan_dim=(SIZE, SIZE, 20), scan_window=((2, 2, 6), (26, 26, 8)), amplitude=TIP['amp'], df_steps=10, initFF=True)
     af.npbc = (0, 0, 0)
+    af.scanner.stiffness = np.array([TIP['klat'], TIP['klat'], 0.0, 30.0], dtype=np.float32) / -16.0217662
     stack = load_folder(a.folder)
     paths = []
     for pat in a.libs.split(','):
@@ -211,7 +221,7 @@ def main():
         for k, p in enumerate(paths_):
             best = (-1,)
             for d in dists:
-                sim_f = highpass(smooth(simulate(af, p, d), 1.5))
+                sim_f = highpass(smooth(simulate(af, p, d), TIP['blur']))
                 for px, rf in feats.items():
                     sc = correlate(sim_f, rf, angles, mirrors)
                     v, i = sc.flatten().max(0)
@@ -238,7 +248,7 @@ def main():
     print('\nTOP 10 (name, stage-2 score, dist, px, angle, mirror, stage-1 z)')
     for r in final[:10]:
         print(f'  {r[0]:22s} {r[1]:.4f} d={r[2]} px={r[3]} ang={r[4]:.0f} mir={r[5]} z1={r[6]:.1f}')
-    json.dump(dict(final=final, stage1={os.path.basename(p): v for p, v in s1.items()}, mu=mu, sd=sd, cfg=CFG), open(a.out, 'w'))
+    json.dump(dict(final=final, stage1={os.path.basename(p): v for p, v in s1.items()}, mu=mu, sd=sd, cfg=CFG, tip=TIP), open(a.out, 'w'))
     if a.truth:
         names = [r[0] for r in final]
         t = [n for n in names if n.startswith(a.truth)]
