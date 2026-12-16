@@ -1,6 +1,6 @@
 # Challenge 1.4: Molecular structure from NC-AFM, a calibrated analysis-by-synthesis workflow
 
-Team 6 (Emilio Alonso Venegas Hernandez), INM Saarbrücken site. Code: github.com/EmilioVenegas/afm-structure-hackathon. DRAFT: items marked [PENDING] depend on the hard-mode calibration that was still running when this was written.
+Team 6 (Emilio Alonso Venegas Hernandez), INM Saarbrücken site. Code: github.com/EmilioVenegas/afm-structure-hackathon · full walkthrough with figures: docs/approach.html
 
 ## Problem
 From stacks of non-contact AFM (CO tip, ~5 K) frequency-shift images of single molecules, determine which atoms are present and how they connect, with a statistical confidence. The inputs are PNG/JPEG exports with no pixel size, no slice spacing, burned-in height labels, scan streaks, and folders that mix scan windows. For the meteorite samples there is no ground truth.
