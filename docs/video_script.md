@@ -26,7 +26,7 @@ Timings are for a spoken read at a normal pace (about 150 words/min, roughly 290
 
 **1:50–2:00 — The abstentions** *(show the Figure 10 crop of the proposed structures)*
 
-"And the meteorite samples are from the paper the organisers linked. The authors' own structures are rings joined by single bonds, which our library cannot represent. Abstaining was the right answer. Honest limits, calibrated."
+"The meteorite samples are from the paper the organisers linked, whose raw files give the true pixel size. At that scale every candidate, including the authors' own proposals and 600 ring chains we added, scores in the wrong-answer range. Abstaining is the supported answer. Honest limits, calibrated."
 
 ---
 

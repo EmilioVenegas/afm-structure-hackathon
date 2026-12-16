@@ -32,8 +32,8 @@ The truth was ranked first in all 12 trials (pixel size within 0.01 Å/px). The 
 | Sample | Top hit | Margin / z | Decision |
 |---|---|---|---|
 | TOAT_exp | 6-ring triangular cluster (triangulene skeleton) | +0.113 / 5.7 | accept the skeleton |
-| meteorite1 | 4-ring PAH | +0.015 / 5.2 | abstain |
-| meteorite2 | 3-ring PAH | +0.004 / 3.3 | abstain |
+| meteorite1 | none at the true pixel size | +0.003 / 2.6 | abstain |
+| meteorite2 | none at the true pixel size | +0.002 / 2.9 | abstain |
 | meteorite0 | no consistent frame size | n/a | no result |
 
 ### The samples turned out to be identifiable afterwards
@@ -42,6 +42,9 @@ The truth was ranked first in all 12 trials (pixel size within 0.01 Å/px). The 
 Given the known answer, we built 11 candidates on that framework varying only the chemistry. The true molecule (N centre, three C=O bridges) ranked first both with and without partial charges (0.805 / 0.855), ahead of an NH variant (0.783 / 0.829) and plain triangulene (0.766 / 0.787). The margin, +0.02, is below our acceptance threshold and within the range wrong answers reached in calibration, so this is a consistency check rather than a heteroatom identification. On `TOAT-Cl-2Br` the method clearly detects heavy substituents at all three corners (0.75 to 0.82, against 0.45 to 0.51 with none) but cannot tell chlorine from bromine (the truth is second by 0.004).
 
 **The meteorite folders are figures from the paper the organisers link** (Frye-Jones et al., Planet. Sci. J. 7, 213, 2026): meteorite0, 2 and 1 are their molecules 5, 6 and 13. The structures they propose are ring systems joined by single bonds with five-membered rings and R groups, which no fused-hexagon library can contain, so our abstention was the correct output. We transcribed their proposals for molecules 6 and 13 and scored them: the result is inconclusive (every winner chose the smallest searched pixel size, at which the molecule is far smaller than the proposal, and truncated variants outscored the full structures), so we do not claim support for them.
+
+### Raw data: the true scale, and why the meteorite abstention holds
+The paper's Zenodo deposit includes the raw microscope files. They give the true pixel size of the meteorite scans, about 0.136 Å/px, roughly twice what our search had picked for meteorite1 (0.09) and meteorite2 (0.07). At the true scale both meteorite matches collapse: first-pass margins of +0.000 to +0.001 and z around 3, squarely in the wrong-answer regime, with lower scores than at the wrong scale. We then rebuilt label-free stacks from the raw Δf arrays and scored them against 2,323 candidates, adding 600 chains of aromatic units joined by single bonds (the structure type the authors propose) in surface-flattened geometries. The top molecules were still separated by only 0.001 to 0.006, fused rings and ring chains scored alike, and the authors' proposals scored below both. The data do not single out a structure for these molecules from any family we tried, so abstaining is the supported answer. The deposit's negative-ion formula list contains C37H25O, consistent with the proposed molecule 13 (C37H26O) as [M−H]−; hydrocarbons cannot be checked this way because they barely ionise in that mode.
 
 ## What did not work (and is reported anyway)
 - End-to-end network: at chance level (above).

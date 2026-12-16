@@ -9,8 +9,8 @@ rank, and abstain unless the margin and z-score pass a rule calibrated on simula
 |---|---|---|---|
 | PTCDA (known; uncharged reference) | PTCDA, rank 1 of 252 | +0.057 / 6.0 | recovered; scale 0.125 Å/px found |
 | H2Pc (known; 136×139 frames) | H2Pc, rank 1 of 252 | +0.125 / 6.9 | recovered; scale 0.14 Å/px found |
-| TOAT_exp | 6-ring triangular cluster | +0.113 / 5.7 | accept skeleton only |
-| meteorite1, meteorite2 | 4-ring, 3-ring PAH | +0.015, +0.004 | abstain |
+| TOAT_exp (later identified as TOAT) | 6-ring triangle = TOAT's framework | +0.113 / 5.7 | skeleton correct; heteroatoms first but by +0.02 |
+| meteorite1, meteorite2 (paper molecules 13, 6) | none at the true pixel size (raw files) | +0.003, +0.002 | abstain |
 | meteorite0 | no consistent frame size | n/a | no result |
 
 The earlier end-to-end network (Graph-AFM, fine-tuned) scored at chance on real PTCDA and was dropped. Free mutation search
@@ -21,6 +21,8 @@ overfit (reached a higher score than the true PTCDA with an invented molecule). 
 - `afm14/rank_candidates.py` is the scorer and two-pass ranking (config C = label masking + zero-padded linear correlation).
 - `afm14/sim_recovery.py` and `afm14/hard_recovery.py` run the calibration trials (`select_ood.py` picks out-of-library truths).
 - `afm14/run_ablation*.sh`, `summarize_ablation.py`, `run_unknowns.sh` reproduce the tables; `make_overlay.py` makes the figures.
+- `afm14/rawdata.py` builds label-free stacks from the paper's raw NetCDF scans; `formula_filter.py`, `footprint.py`, `build_biaryl.py`, `build_toat.py`, `build_expert.py`, `analyze_runs.py` are the later candidate tools and summary.
+- `afm14/cluster/` stages and submits jobs to the Saarland HTCondor cluster (unused: SSH was blocked).
 - `afm14/evalgraph.py`, `finetune.py`, `realdata.py`, `mutate_search.py`, `abs_test.py`, `ringspacing.py`: the failed or superseded attempts, kept for the record.
 - `patches/` fixes to Graph-AFM (CPU peak finding); `colab_setup.sh` sets up Colab.
 
