@@ -69,15 +69,15 @@
 <body>
 <main>
 <h1>Reading molecules from AFM images</h1>
-<p class="sub">Hackathon Challenge 1.4 &middot; Updated 16 Dec 2026 &middot; Written to be explained from zero, no microscopy background required.</p>
+<p class="sub">Hackathon Challenge 1.4 &middot; Updated 16 Dec 2026 &middot; No microscopy background assumed.</p>
 
 <div class="card tldr">
 <b>In four lines</b>
 <ul>
-  <li><b>Input:</b> a stack of grey-scale non-contact AFM images of a single flat molecule at different tip heights &mdash; exported as PNG/JPEG with <i>no</i> pixel size, <i>no</i> tip-height spacing, burned-in coloured labels, and sometimes mixed scan windows.</li>
+  <li><b>Input:</b> a stack of grey-scale non-contact AFM images of a single flat molecule at different tip heights, exported as PNG/JPEG with <i>no</i> pixel size, <i>no</i> tip-height spacing, burned-in coloured labels, and sometimes mixed scan windows.</li>
   <li><b>Why not a neural network?</b> Both a pretrained Graph-AFM network and our fine-tuned version failed to beat a random-dot chance baseline on real PTCDA (Section 6).</li>
   <li><b>Our solution (analysis-by-synthesis):</b> take a deduplicated library of 1,044 planar ring-fused molecules, simulate each one with a physics simulator (<b>PPAFM</b>), clean both real and simulated stacks identically, and rank candidates by zero-padded linear correlation across scale, height, angle, mirror, and translation (Sections 3&ndash;4).</li>
-  <li><b>Calibrated verdicts:</b> on known molecules (uncharged PTCDA; single-window H2Pc) the true structure ranks <b>1st of 252</b>; on 12+12 simulated calibration trials we get <b>12/12 recovery</b> and a conservative acceptance rule (<code>margin &ge; 0.07</code> and <code>z &ge; 4</code>). On unknowns, <b>TOAT_exp passes</b> (6-ring triangular skeleton), while the <b>meteorite samples cleanly abstain</b> as outside the library (Section 7).</li>
+  <li><b>Calibrated verdicts:</b> on known molecules (uncharged PTCDA; single-window H2Pc) the true structure ranks <b>1st of 252</b>; on 12+12 simulated calibration trials we get <b>12/12 recovery</b> and a conservative acceptance rule (<code>margin &ge; 0.07</code> and <code>z &ge; 4</code>). On the unknown samples, <code>TOAT_exp</code> passes (6-ring triangle; later identified as TOAT, whose framework matches) and the meteorite samples are rejected, including at their true pixel size from the raw files (Section 7).</li>
 </ul>
 </div>
 
@@ -94,20 +94,20 @@
   <a href="#s10">10. Code map</a>
 </nav>
 
-<h2 id="s1">1. What are we looking at? (Physics from zero)</h2>
-<p>In <b>non-contact atomic force microscopy (NC-AFM)</b>, a sharp metal needle carrying a single <b>carbon monoxide (CO)</b> molecule at its apex is vibrated like a tiny tuning fork just a few &aring;ngstr&ouml;ms above a molecule lying flat on a cold metal crystal (Cu(111), Ag(111), or Au(111) at ~5 K). As the tip scans across the molecule at constant height, atomic forces shift the fork's vibration frequency by an amount <code>&Delta;f</code>:</p>
+<h2 id="s1">1. What are we looking at? (the physics)</h2>
+<p>In <b>non-contact atomic force microscopy (NC-AFM)</b>, a sharp metal needle carrying a single <b>carbon monoxide (CO)</b> molecule at its apex oscillates like a tuning fork just a few &aring;ngstr&ouml;ms above a molecule lying flat on a cold metal crystal (Cu(111), Ag(111), or Au(111) at ~5 K). As the tip scans across the molecule at constant height, atomic forces shift the fork's vibration frequency by an amount <code>&Delta;f</code>:</p>
 <ul>
   <li><b>Far from the molecule:</b> weak long-range van der Waals attraction pulls on the tip &rarr; smooth dark silhouette.</li>
   <li><b>Intermediate height (the sweet spot):</b> short-range Pauli repulsion pushes back over atoms and chemical bonds, and the flexible CO tip bends slightly away from ridges &rarr; sharp bright rings and bond lines with dark ring centres.</li>
   <li><b>Too close:</b> the CO tip bends strongly, stretching and distorting the apparent rings.</li>
 </ul>
-<p>Because contrast changes dramatically over just 1&ndash;2 &Aring; of vertical travel, an experiment records a <b>3D stack of slices</b> at successive tip heights. Below is the full 15-slice real stack for <b>PTCDA</b> on Ag(111).</p>
+<p>Because contrast changes strongly over 1&ndash;2 &Aring; of vertical travel, an experiment records a <b>3D stack of slices</b> at successive tip heights. Below is the full 15-slice real stack for <b>PTCDA</b> on Ag(111).</p>
 <figure>
   <img src="img/real_ptcda_slices.png" alt="15 real AFM slices of PTCDA">
   <figcaption>Real data: PTCDA on Ag(111) (15 slices, left to right, top to bottom). Aromatic rings sharpen in the middle slices. The two bright lobes at the ends sit over the oxygen-bearing anhydride groups (not reproduced by neutral Lennard-Jones simulation).</figcaption>
 </figure>
 
-<h3>Why these real files are harder than textbook AFM</h3>
+<h3>Why these real files are harder than typical AFM data</h3>
 <p>We are not given raw force arrays with physical metadata. Each sample folder contains 6 to 60 PNG/JPEG exports with four practical traps:</p>
 <div class="two-col">
   <div class="card">
@@ -129,7 +129,7 @@
 </div>
 <figure>
   <img src="img/real_samples.png" alt="Example slices from several samples">
-  <figcaption>One middle slice from each of the 8 sample folders (image counts and representative sizes in titles). Notice the burned-in height labels, varying resolution, and the long ring-ladder shapes of the three meteorite samples (bottom right).</figcaption>
+  <figcaption>One middle slice from each of the 8 sample folders (image counts and representative sizes in titles). Note the burned-in height labels, varying resolution, and the long ring-ladder shapes of the three meteorite samples (bottom right).</figcaption>
 </figure>
 
 <h2 id="s2">2. Forward physics is easy; the inverse problem is hard</h2>
@@ -137,17 +137,17 @@
 <ul>
   <li>Place a virtual CO probe particle at the end of a lateral harmonic spring below the tip apex.</li>
   <li>Evaluate the 3D force field above the molecule (Lennard-Jones Pauli repulsion + van der Waals attraction, plus electrostatics if atomic charges are supplied).</li>
-  <li>At every scan grid point <code>(x, y, z)</code>, let the CO particle relax laterally to its minimum-energy position &mdash; this spring relaxation is what produces the crisp, bond-sharpened ridges seen in real CO-AFM.</li>
+  <li>At every scan grid point <code>(x, y, z)</code>, let the CO particle relax laterally to its minimum-energy position: this relaxation produces the sharp bond ridges seen in real CO-AFM.</li>
   <li>Integrate the vertical force over the tuning fork's oscillation amplitude (<code>1.0 &Aring;</code>) to obtain a stack of 10 simulated <code>&Delta;f</code> slices (<code>&Delta;z = 0.1 &Aring;</code>).</li>
 </ul>
 <p>Going <i>backwards</i> (image stack &rarr; atoms) has no closed-form inverse because many structures look similar after blur, noise, tip bending, and missing electrostatics. When end-to-end neural networks failed to beat random chance on real data (Section 6), we inverted the problem by <b>analysis-by-synthesis</b>: build a structured candidate list, simulate every candidate through PPAFM, align and score each simulation against the real stack, and calibrate a decision rule that tells us when the winner is trustworthy versus when the true molecule is missing from the list.</p>
 <figure>
   <img src="img/sim_ptcda_heights.png" alt="Simulated PTCDA at three tip heights">
-  <figcaption>PPAFM forward simulation of PTCDA at three tip-distance offsets (rows) and multiple heights (columns). Only a narrow height window resolves crisp bonds, matching the behaviour of the real stack.</figcaption>
+  <figcaption>PPAFM forward simulation of PTCDA at three tip-distance offsets (rows) and multiple heights (columns). Only a narrow height window resolves bonds, matching the behaviour of the real stack.</figcaption>
 </figure>
 
-<h2 id="s3">3. Inside the pipeline: step by step from zero</h2>
-<p>This is the exact sequence executed by <code>afm14/rank_candidates.py</code> (final scorer, <b>Config C</b>) when handed a folder of PNGs and a library of candidate <code>.xyz</code> structures.</p>
+<h2 id="s3">3. Inside the pipeline: step by step</h2>
+<p>This is the sequence run by <code>afm14/rank_candidates.py</code> (final scorer, <b>Config C</b>) when handed a folder of PNGs and a library of candidate <code>.xyz</code> structures.</p>
 
 <div class="step-grid">
 
@@ -178,11 +178,11 @@
       <span class="step-title">Identical band-pass filtering &amp; per-slice normalisation</span>
       <span class="step-meta">smooth() + highpass()</span>
     </div>
-    <p><b>What happens:</b> Both the resampled real stack and every simulated stack pass through the exact same two-step filter on the <code>0.125 &Aring;/px</code> grid:</p>
+    <p><b>What happens:</b> Both the resampled real stack and every simulated stack pass through the same two-step filter on the <code>0.125 &Aring;/px</code> grid:</p>
     <div class="formula">x_smooth = GaussianBlur(x, &sigma; = 1.5 px = 0.19 &Aring;)<br>
 y = x_smooth &minus; GaussianBlur(x_smooth, &sigma; = 10 px = 1.25 &Aring;)<br>
 f = (y &minus; mean(y)) / (std(y) + 1e-6) &nbsp;&nbsp;&nbsp;[per slice]</div>
-    <p><b>Why it matters:</b> Smoothing suppresses pixel/JPEG noise, subtracting the <code>1.25 &Aring;</code> blur strips out slow background shading and tip tilt, and zero-mean unit-variance scaling removes arbitrary brightness/contrast differences between PNG exports and PPAFM units &mdash; so we compare <i>ring geometry</i>, not exposure.</p>
+    <p><b>Why it matters:</b> Smoothing suppresses pixel/JPEG noise, subtracting the <code>1.25 &Aring;</code> blur strips out slow background shading and tip tilt, and zero-mean unit-variance scaling removes arbitrary brightness/contrast differences between PNG exports and PPAFM units, so we compare <i>ring geometry</i>, not exposure.</p>
   </div>
 
   <div class="step-card">
@@ -203,7 +203,7 @@ f = (y &minus; mean(y)) / (std(y) + 1e-6) &nbsp;&nbsp;&nbsp;[per slice]</div>
     <p><b>What happens:</b> A molecule on a surface can lie at any in-plane rotation and (for chiral/asymmetric shapes) either face up or mirrored. We mirror the filtered simulated stack (2 flags) and rotate it through <code>360&deg;</code> (Pass 1: <code>10&deg;</code> steps = 72 poses; Pass 2: <code>3&deg;</code> steps = 240 poses) using <b>zero padding</b> (because high-passed background is zero; earlier border-replication smeared molecule edges into artificial dark wedges).</p>
     <p>To test every 2D translation <code>(&Delta;y, &Delta;x)</code> simultaneously on GPU, both real and rotated simulated slices are zero-padded from <code>192&times;192</code> to <code>320&times;320</code>, multiplied in Fourier space (<code>rfft2</code> / <code>irfft2</code>), normalised by <code>192&sup2;</code>, and restricted to shifts within <code>&plusmn;64 px</code> (<code>&plusmn;8 &Aring;</code>):</p>
     <div class="formula">CC(k, j, &Delta;y, &Delta;x) = IFFT2( FFT2(real_k) &middot; conj(FFT2(sim_j)) ) / 192&sup2;, &nbsp;&nbsp; |&Delta;y|, |&Delta;x| &le; 64 px</div>
-    <p><b>Why <code>320&times;320</code> matters:</b> With <code>SIZE = 192</code> and <code>MAXSHIFT = 64</code>, the worst-case non-zero overlap reaches index <code>191 + 64 = 255 &lt; 320</code>, so circular wrap-around is <b>mathematically impossible</b> inside the <code>&plusmn;8 &Aring;</code> search window.</p>
+    <p><b>Why <code>320&times;320</code> matters:</b> With <code>SIZE = 192</code> and <code>MAXSHIFT = 64</code>, the worst-case non-zero overlap reaches index <code>191 + 64 = 255 &lt; 320</code>, so the correlation cannot wrap around within the <code>&plusmn;8 &Aring;</code> search window.</p>
   </div>
 
   <div class="step-card">
@@ -234,7 +234,7 @@ Decision: ACCEPT skeleton if (margin &ge; 0.07 AND z &ge; 4.0); otherwise ABSTAI
 
 <figure>
   <img src="img/match_ptcda.png" alt="Real PTCDA slice, best simulated match, and overlay">
-  <figcaption>Real PTCDA vs best simulated pose (overlay: red = real, green = simulated). The five-ring perylene core lines up cleanly; the two bright end blobs sit over the anhydride oxygens that neutral PPAFM does not reproduce.</figcaption>
+  <figcaption>Real PTCDA vs best simulated pose (overlay: red = real, green = simulated). The five-ring perylene core lines up; the two bright end blobs sit over the anhydride oxygens that neutral PPAFM does not reproduce.</figcaption>
 </figure>
 
 <h2 id="s4">4. Full pipeline architecture &amp; compute budget</h2>
@@ -330,7 +330,7 @@ Decision: ACCEPT skeleton if (margin &ge; 0.07 AND z &ge; 4.0); otherwise ABSTAI
   <tr><td>Wall-clock breakdown (RTX 4060 8 GB)</td><td colspan="2">~13 min per full-library run: <b>~96% FFT correlation</b> (~0.12 s per scale&times;72-pose pass) and only <b>~4% PPAFM simulation</b> (~0.03 s per molecule&times;height)</td></tr>
 </table>
 
-<h2 id="s5">5. Candidate library &mdash; and why free mutation search failed</h2>
+<h2 id="s5">5. Candidate library, and why free mutation search failed</h2>
 <p>An analysis-by-synthesis ranker can only identify structures present in its library. Our library enumerates every closed-shell way to fuse 3 to 8 hexagonal carbon rings flat on a honeycomb lattice (benzene, naphthalene, pyrene, perylene, triangulene, coronene, and so on), with idealised <code>C&ndash;C = 1.42 &Aring;</code> and peripheral <code>C&ndash;H = 1.09 &Aring;</code> bonds:</p>
 <ul>
   <li><b>1,101 files &rarr; 1,044 distinct molecules:</b> 57 entries are exact duplicates because adding a ring cell that fills an internal hole adds no atoms (for example, a 7-cell ring around a hole and the filled 8-cell coronene produce identical coordinates). We deduplicate by rotated/reflected coordinate matching (<code>dedup_library.py</code>) before computing margins and z-scores.</li>
@@ -339,7 +339,7 @@ Decision: ACCEPT skeleton if (margin &ge; 0.07 AND z &ge; 4.0); otherwise ABSTAI
 
 <div class="card callout-bad">
   <b>Why we dropped unconstrained structure search (the PTCDA "why not" control)</b><br>
-  To test whether we could search <i>beyond</i> the fixed polyhex list, we built a beam-search mutator (<code>mutate_search.py</code>) starting from the top polyhex hits and freely adding/removing rings, ring N/O atoms, and peripheral <code>=O</code>, <code>OH</code>, <code>CH3</code>, and <code>COOH</code> groups. On a <b>PTCDA hold-out test</b> (true PTCDA removed from the starting pool), after ~270 evaluations the search invented <code>C20H10NO5</code> (a 5-ring core plus <code>=O</code>, <code>COOH</code>, ring <code>N</code>, and two <code>OH</code> groups) scoring <b>0.648</b> &mdash; <i>higher than the true PTCDA molecule (0.596)</i>.
+  To test whether we could search <i>beyond</i> the fixed polyhex list, we built a beam-search mutator (<code>mutate_search.py</code>) starting from the top polyhex hits and freely adding/removing rings, ring N/O atoms, and peripheral <code>=O</code>, <code>OH</code>, <code>CH3</code>, and <code>COOH</code> groups. On a <b>PTCDA hold-out test</b> (true PTCDA removed from the starting pool), after ~270 evaluations the search invented <code>C20H10NO5</code> (a 5-ring core plus <code>=O</code>, <code>COOH</code>, ring <code>N</code>, and two <code>OH</code> groups) scoring <b>0.648</b>; <i>higher than the true PTCDA molecule (0.596)</i>.
   <br><br>
   <b>Lesson:</b> When the forward model is approximate (neutral PPAFM misses PTCDA's real end-oxygen electrostatics), an unconstrained optimizer hill-climbs simulator residuals by hallucinating extra functional groups. Without a strong chemical prior or calibrated penalty that passes a PTCDA control first, free mutation search is worse than abstaining.
 </div>
@@ -352,21 +352,21 @@ Decision: ACCEPT skeleton if (margin &ge; 0.07 AND z &ge; 4.0); otherwise ABSTAI
   <tr><td>Pretrained Graph-AFM network (best of 12 input settings)</td><td>0.37</td></tr>
   <tr><td>Our artifact-augmented fine-tuned Graph-AFM</td><td>0.27 to 0.37</td></tr>
 </table>
-<p><span class="bad">No neural model beat the lucky-chance ceiling.</span> Even on PTCDA with known scale and no burned-in labels, the sim-to-real appearance gap prevented reliable atom decoding &mdash; which motivated our switch to physics-based analysis-by-synthesis.</p>
+<p><span class="bad">Neither model beat the random-placement baseline.</span> Even on PTCDA with known scale and no burned-in labels, the sim-to-real appearance gap prevented reliable atom decoding. This is why we switch to physics-based analysis-by-synthesis.</p>
 
 <h2 id="s7">7. Does analysis-by-synthesis work? (Ablations, calibration &amp; unknowns)</h2>
 
 <h3>7.1 Known molecules &amp; scorer ablation (fair footing, 252-molecule test)</h3>
-<p>To test every fix cleanly on equal footing, we built a fixed 252-candidate benchmark: <b>250 random distinct polyhexes</b> (198 eight-ring, 34 seven-ring, 13 six-ring, 4 five-ring, 1 four-ring &mdash; weighted toward large, hard distractors) plus both known references. Crucially, <b>PTCDA's partial charges were stripped</b> so it competes identically to the neutral candidates, and <b>H2Pc was restricted to its <code>136&times;139</code> scan group</b> (6 consistent frames) after we discovered the full 27-frame folder mixes six different scan sizes, orientations (~45&deg; apart), and pixel scales. (Our H2Pc reference remains a rough planar RDKit geometry with one 2.0 &Aring; bond, since xTB relaxations buckled out of plane.)</p>
+<p>To compare the scorer variants, we built a fixed 252-candidate benchmark: <b>250 random distinct polyhexes</b> (198 eight-ring, 34 seven-ring, 13 six-ring, 4 five-ring, 1 four-ring, weighted toward large, hard distractors) plus both known references. Crucially, <b>PTCDA's partial charges were stripped</b> so it competes identically to the neutral candidates, and <b>H2Pc was restricted to its <code>136&times;139</code> scan group</b> (6 consistent frames) after we discovered the full 27-frame folder mixes six different scan sizes, orientations (~45&deg; apart), and pixel scales. (Our H2Pc reference remains a rough planar RDKit geometry with one 2.0 &Aring; bond, since xTB relaxations buckled out of plane.)</p>
 <table>
   <tr><th>Scorer configuration</th><th>PTCDA rank &amp; margin (z)</th><th>H2Pc 136&times;139 rank &amp; margin (z)</th><th>Notes</th></tr>
   <tr><td>A: original scorer (circular FFT, border-pad rot, no mask)</td><td>1/252 &middot; +0.058 (5.9)</td><td>1/252 &middot; +0.130 (7.0)</td><td>Vulnerable to labels &amp; wrap-around on other samples</td></tr>
-  <tr><td>B: + coloured-label masking (<code>R&ne;G | G&ne;B</code>)</td><td>1/252 &middot; +0.058 (5.9)</td><td>1/252 &middot; +0.125 (7.0)</td><td>Removes burned-in text cleanly</td></tr>
+  <tr><td>B: + coloured-label masking (<code>R&ne;G | G&ne;B</code>)</td><td>1/252 &middot; +0.058 (5.9)</td><td>1/252 &middot; +0.125 (7.0)</td><td>Removes burned-in text</td></tr>
   <tr><td><b>C: + zero-padded linear correlation (FINAL DEFAULT)</b></td><td><b>1/252 &middot; +0.057 (6.0)</b></td><td><b>1/252 &middot; +0.125 (6.9)</b></td><td><b>Fixes edge wrap-around &amp; rotation smearing; kept unconditionally</b></td></tr>
   <tr><td>D: + one shared <code>(x, y)</code> shift across all slices</td><td>1/252 &middot; +0.070 (6.2)</td><td>1/252 &middot; +0.116 (6.9)</td><td>Helps pre-aligned PTCDA (+23% margin), hurts H2Pc slightly</td></tr>
   <tr><td>E: + one global contrast sign across stack</td><td>1/252 &middot; +0.070 (6.2)</td><td>1/252 &middot; +0.116 (6.9)</td><td>Identical to D on both knowns</td></tr>
 </table>
-<p><b>Key takeaways:</b> (1) Stripping PTCDA's charges lowers its raw score (<code>0.60 &rarr; 0.574</code>), yet it still ranks <b>1st of 252</b> and recovers the exact <code>0.125 &Aring;/px</code> scale unaided &mdash; and its best polyhex runner-up is <code>poly5_0020</code>, which is literally the <b>perylene core</b> of PTCDA. (2) Separating H2Pc's mixed folder into one consistent scan window jumped its first-pass margin from <code>+0.068</code> (and <code>+0.016</code> after refinement) to <b><code>+0.125</code> (<code>z = 6.9</code>)</b>. (3) Config C is selected as the production scorer because it fixes all verified artifacts without assuming zero lateral drift across slices.</p>
+<p><b>Results:</b> (1) Stripping PTCDA's charges lowers its raw score (<code>0.60 &rarr; 0.574</code>), yet it still ranks <b>1st of 252</b> and recovers the <code>0.125 &Aring;/px</code> scale unaided. Its best polyhex runner-up, <code>poly5_0020</code>, is the <b>perylene core</b> of PTCDA. (2) Separating H2Pc's mixed folder into one consistent scan window raised its first-pass margin from <code>+0.068</code> (and <code>+0.016</code> after refinement) to <b><code>+0.125</code> (<code>z = 6.9</code>)</b>. (3) We use Config C: it removes the artifacts we found and does not assume the slices are free of lateral drift.</p>
 
 <details class="card">
   <summary style="cursor:pointer;font-weight:600;">Earlier exploratory validation runs (kept for completeness)</summary>
@@ -379,7 +379,7 @@ Decision: ACCEPT skeleton if (margin &ge; 0.07 AND z &ge; 4.0); otherwise ABSTAI
 </details>
 
 <h3>7.2 Calibration on simulated stacks (12 + 12 trials, final scorer)</h3>
-<p>Knowing that two real molecules cannot calibrate a threshold, we ran 24 blind simulated trials with Config C (<code>sim_recovery.py</code>): 12 where the true polyhex is inside a 250-molecule trial library, and 12 <b>leave-out</b> trials where the truth (and all its duplicate twins) are removed so the top hit is guaranteed to be a wrong molecule. Each synthetic stack is generated at a random tip distance (<code>4.9&ndash;5.5 &Aring;</code>), random continuous pixel size (<code>0.10&ndash;0.15 &Aring;/px</code>, <i>not</i> restricted to the search grid), random rotation/mirror, and corrupted with realistic scan artifacts (tilt, scan-line offsets, blur, contrast jitter, polarity flip, noise).</p>
+<p>Two real molecules cannot calibrate a threshold, so we ran 24 blind simulated trials with Config C (<code>sim_recovery.py</code>): 12 where the true polyhex is inside a 250-molecule trial library, and 12 <b>leave-out</b> trials where the truth (and all its duplicate twins) are removed so the top hit is always a wrong molecule. Each synthetic stack is generated at a random tip distance (<code>4.9&ndash;5.5 &Aring;</code>), random continuous pixel size (<code>0.10&ndash;0.15 &Aring;/px</code>, <i>not</i> restricted to the search grid), random rotation/mirror, and with added scan artifacts (tilt, scan-line offsets, blur, contrast jitter, polarity flip, noise).</p>
 <table>
   <tr><th>Calibration group (12 trials each, 250-molecule libraries)</th><th>First-pass rank of truth</th><th>Margin over next distinct</th><th>First-pass z-score</th><th>Accepted by rule (<code>m &ge; 0.07, z &ge; 4</code>)</th></tr>
   <tr><td><b>Truth in library</b></td><td><span class="ok">12 / 12 rank 1</span> (px error 0.002&ndash;0.010 &Aring;/px)</td><td>0.045 to 0.179 (median 0.120)</td><td>3.5 to 5.6</td><td><b>8 / 12</b> (67% recall)</td></tr>
@@ -388,13 +388,13 @@ Decision: ACCEPT skeleton if (margin &ge; 0.07 AND z &ge; 4.0); otherwise ABSTAI
 
 <figure>
   <img src="img/calibration_2d.png" alt="2D calibration scatter plot of first-pass margin versus z-score">
-  <figcaption><b>2D calibration plane (final scorer, Config C):</b> first-pass margin vs first-pass distinct z-score across all 12 recovery trials (blue), 12 leave-out wrong hits (red &times;), known real molecules (green), and unknown real samples. Notice why <i>both</i> axes are needed: every leave-out wrong hit sits below <code>z = 3.8</code> (even two 1-to-2-ring subgraph hits that reach margins 0.065&ndash;0.067), while <code>meteorite1</code> reaches <code>z = 5.2</code> with a tiny margin (+0.015). Real uncharged PTCDA (+0.057, z = 6.0) sits just outside our conservative <code>margin &ge; 0.07</code> cutoff.</figcaption>
+  <figcaption><b>2D calibration plane (final scorer, Config C):</b> first-pass margin vs first-pass distinct z-score across all 12 recovery trials (blue), 12 leave-out wrong hits (red &times;), known real molecules (green), and unknown real samples. Both axes are needed: every leave-out wrong hit sits below <code>z = 3.8</code> (even two 1-to-2-ring subgraph hits that reach margins 0.065&ndash;0.067), while <code>meteorite1</code> reaches <code>z = 5.2</code> with a small margin (+0.015). Real uncharged PTCDA (+0.057, z = 6.0) sits just outside our conservative <code>margin &ge; 0.07</code> cutoff.</figcaption>
 </figure>
 
-<p><b>Honest statistical limits of this calibration:</b> (1) Observing 0 false accepts in 12 leave-out trials only bounds the true false-accept rate below ~20&ndash;25% (rule of three). (2) These trials are easier than reality because synthetic stacks come from the same neutral, flat PPAFM simulator as the library. A harder perturbed-physics + true out-of-library calibration is currently running (Section 8). (3) z-scores shift slightly between 250- and 1,044-molecule libraries, making margin the more portable axis.</p>
+<p><b>Limits of this calibration:</b> (1) Observing 0 false accepts in 12 leave-out trials only bounds the true false-accept rate below ~20&ndash;25% (rule of three). (2) These trials are easier than reality because synthetic stacks come from the same neutral, flat PPAFM simulator as the library. A harder perturbed-physics + true out-of-library calibration is currently running (Section 8). (3) z-scores shift slightly between 250- and 1,044-molecule libraries, making margin the more portable axis.</p>
 
 <h3>7.3 Unknown samples (final scorer, full 1,044 distinct polyhexes, widened scale 0.07&ndash;0.20 &Aring;/px)</h3>
-<p>Freezing Config C and applying the calibrated rule to the four unknown sample folders gives a clean split between one strong skeleton hit and three abstentions:</p>
+<p>With Config C fixed, the rule accepts one unknown sample and rejects the others. The meteorite rows below use a searched pixel size; §7.6 repeats them at the true pixel size from the raw files.</p>
 <table>
   <tr><th>Sample</th><th>Top candidate</th><th>Pass-1 score (next distinct)</th><th>Pass-1 margin / z</th><th>Pass-2 refined score (margin)</th><th>Pixel size</th><th>Decision</th></tr>
   <tr>
@@ -413,7 +413,7 @@ Decision: ACCEPT skeleton if (margin &ge; 0.07 AND z &ge; 4.0); otherwise ABSTAI
     <td>+0.015 / 5.2</td>
     <td>0.442 (+0.016)</td>
     <td>0.09 &Aring;/px</td>
-    <td><span class="bad">ABSTAIN</span> (margin far below 0.07; tiny 4-ring fit to long ladder)</td>
+    <td><span class="bad">ABSTAIN</span> (margin far below 0.07; 4-ring candidate for a much longer molecule)</td>
   </tr>
   <tr>
     <td><b>meteorite2</b> (17 frames, 222&times;208)</td>
@@ -426,14 +426,14 @@ Decision: ACCEPT skeleton if (margin &ge; 0.07 AND z &ge; 4.0); otherwise ABSTAI
   </tr>
   <tr>
     <td><b>meteorite0</b> (6 frames)</td>
-    <td colspan="5">Not run: frames span 4 different dimensions (<code>141&times;166</code> to <code>177&times;204</code>) with at most 2 frames per size &mdash; no consistent single-window stack exists.</td>
+    <td colspan="5">Not run: frames span 4 different dimensions (<code>141&times;166</code> to <code>177&times;204</code>) with at most 2 frames per size, so there is no consistent stack.</td>
     <td><span class="bad">NO RESULT</span></td>
   </tr>
 </table>
 
 <ul>
-  <li><b>What we claim &mdash; and do NOT claim &mdash; on <code>TOAT_exp</code>:</b> <code>poly6_0017</code> clearly passes the calibrated acceptance rule (Pass-1 margin <code>+0.113</code>, <code>z = 5.7</code>; Pass-2 <code>0.787</code> vs <code>0.671</code>) and reproduces both the triangular outline and all 6 ring centres. However, neutral CO-AFM simulation resolves the <b>6-ring fused carbon skeleton</b>, <i>not</i> whether ring carbons are substituted by heteroatoms (e.g. N or O), and we have not compared against an independent ground truth. The sibling folder <code>TOAT-Cl-2Br</code> (which carries Cl/Br atoms absent from our polyhex list) has not been run.</li>
-  <li><b>Why abstaining on the meteorites is the right answer:</b> <code>meteorite1</code> and <code>meteorite2</code> fail the margin threshold by an order of magnitude (<code>+0.015</code> and <code>+0.004</code>). Visually, the meteorite molecules look like long, curved ring ladders (likely &gt;8 rings, 5/7-membered rings, or non-planar/substituted motifs outside a 3&ndash;8 ring flat polyhex library). <b>Do not read any meteorite top hit as an identified structure.</b></li>
+  <li><b>TOAT_exp:</b> <code>poly6_0017</code> passes the acceptance rule (first-pass margin <code>+0.113</code>, <code>z = 5.7</code>; refined 0.787 against 0.671) and reproduces the triangular outline and the six ring centres. The simulation is neutral, so this identifies the fused-ring framework, not which ring atoms are N or O; §7.4 tests that separately with the known answer.</li>
+  <li><b>meteorite1 and meteorite2:</b> rejected. Their margins (<code>+0.015</code>, <code>+0.004</code>) are well below <code>0.07</code>, and §7.6 shows they stay in the wrong-answer range at the true pixel size. The top hits here are not identifications.</li>
 </ul>
 
 <figure>
@@ -472,7 +472,7 @@ Decision: ACCEPT skeleton if (margin &ge; 0.07 AND z &ge; 4.0); otherwise ABSTAI
 <p>The true molecule ranks first both ways, and the ordering is chemically sensible. <b>But the margin is only +0.021 (charged) / +0.026 (uncharged)</b>, well below the +0.07 acceptance threshold and inside the range a wrong answer reached in calibration (up to +0.067). So this is a consistency check, <i>not</i> a confident heteroatom identification: we can say the data are compatible with TOAT and prefer it over the all-carbon skeleton, nothing stronger. Adding charges did not help; it lowered every score and left the ordering nearly unchanged.</p>
 <p><b>Halogens (<code>TOAT-Cl-2Br</code>, 20 frames, 251&times;251):</b> scoring 6 halogen patterns on the same framework separates "heavy substituents at all three corners" (0.75 to 0.82) from one halogen (0.61 to 0.69) and none (0.45 to 0.51) by a wide margin. It does <b>not</b> resolve <i>which</i> halogen: the true Cl+2Br sits second behind a Cl/Br-swapped variant by 0.004 to 0.006. Chlorine and bromine differ too little in apparent size for this neutral simulation.</p>
 
-<h3>7.5 The meteorite samples are published molecules &mdash; and their structures are outside our library</h3>
+<h3>7.5 The meteorite samples are published molecules, with structures outside our library</h3>
 <p>The three meteorite folders are figures from the paper the organisers link (Frye-Jones et al., <i>Planet. Sci. J.</i> <b>7</b>, 213, 2026, open access). Its Figure C4 shows the same slices with the same burned-in height labels: <code>meteorite0</code> = their molecule 5, <code>meteorite2</code> = molecule 6, <code>meteorite1</code> = molecule 13. Their Figure 10 proposes structures: ring systems joined by <i>single bonds</i>, with five-membered rings, CHO/CH<sub>3</sub> groups and unresolved R groups. <b>No such molecule can exist in a fused-hexagon library</b>, so the abstention in &sect;7.3 was the correct output, not a shortfall.</p>
 <p>We transcribed the proposed structures for molecules 6 and 13 by hand (R = H), generated MMFF geometries in both face-up orientations plus a flattened copy, added fragment variants, and scored them against the same stacks. The result is <b>inconclusive and we do not claim support for the proposals</b>:</p>
 <table>
@@ -487,7 +487,7 @@ Decision: ACCEPT skeleton if (margin &ge; 0.07 AND z &ge; 4.0); otherwise ABSTAI
 </ul>
 <p>Doing better would need reliable per-sample pixel sizes and surface-adsorbed (not gas-phase) geometries for flexible, non-planar molecules. We stopped here rather than present a structure we cannot defend.</p>
 
-<h3>7.6 The raw microscope files: true pixel size, and the meteorite matches collapse</h3>
+<h3>7.6 Raw microscope files: true pixel size and meteorite re-ranking</h3>
 <p>The paper's Zenodo deposit (doi:10.5281/zenodo.18891055) contains the raw GXSM NetCDF scans (<code>MurchisonAcetonHRAFMMaps.zip</code>, 704&nbsp;MB, 3,214 files). 101 raw files match the scan numbers in our meteorite PNG names. They record the real scan window, so the pixel size no longer has to be searched:</p>
 <table>
   <tr><th>Sample</th><th>True pixel size (raw files)</th><th>What our search had picked</th></tr>
@@ -502,7 +502,7 @@ Decision: ACCEPT skeleton if (margin &ge; 0.07 AND z &ge; 4.0); otherwise ABSTAI
   <tr><td>meteorite1</td><td>0.399 (0.442 at the wrong scale)</td><td>+0.001</td><td>3.3</td><td><span class="bad">abstain</span></td></tr>
   <tr><td>meteorite2</td><td>0.451 (0.460)</td><td>+0.000</td><td>3.0</td><td><span class="bad">abstain</span></td></tr>
 </table>
-<p>Both samples land squarely in the wrong-answer regime of the calibration (margins 0.001&ndash;0.067, z 2.7&ndash;3.8). The scores <i>fell</i> at the correct scale, which confirms the earlier meteorite hits were scale artifacts. The abstention now rests on the measured scale, not on a searched one.</p>
+<p>Both samples fall in the wrong-answer range of the calibration (margins 0.001&ndash;0.067, z 2.7&ndash;3.8). The scores <i>fell</i> at the correct scale, which confirms the earlier meteorite hits were scale artifacts. The abstention now rests on the measured scale, not on a searched one.</p>
 <p><b>Two checks that did not become filters.</b></p>
 <ul>
   <li><b>Measured formulas.</b> The deposit lists 19,706 formulas measured by negative-ion FT-ICR MS in the acetone extract. 69% have odd H counts, so they are ions, most likely [M&minus;H]<sup>&minus;</sup>. Matching candidates as (C, H&minus;1, N, O): the transcribed proposal for molecule 13 (C<sub>37</sub>H<sub>26</sub>O) appears as C<sub>37</sub>H<sub>25</sub>O, which is supporting evidence at the formula level. None of the pure hydrocarbons (polyhexes, the molecule-6 proposal) match, but hydrocarbons barely ionise in negative ESI, so their absence means nothing. We use the list only as positive evidence for O/N-containing candidates.</li>
@@ -531,7 +531,7 @@ Decision: ACCEPT skeleton if (margin &ge; 0.07 AND z &ge; 4.0); otherwise ABSTAI
   <dt>Slice / stack</dt>
   <dd>One 2D image at a single tip height / the full 3D series of slices taken as the tip approaches the molecule.</dd>
   <dt>PPAFM</dt>
-  <dd>Probe Particle AFM &mdash; the open-source GPU physics simulator that relaxes a spring-mounted CO probe over atom positions to predict &Delta;f stacks.</dd>
+  <dd>Probe Particle AFM: the open-source GPU physics simulator that relaxes a spring-mounted CO probe over atom positions to predict &Delta;f stacks.</dd>
   <dt>PAH / polyhex</dt>
   <dd>Polycyclic aromatic hydrocarbon: flat fused 6-membered carbon rings with peripheral hydrogens ("polyhex" = honeycomb polygon of hexagons).</dd>
   <dt>Alias-free linear correlation</dt>
