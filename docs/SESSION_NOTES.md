@@ -34,3 +34,12 @@
 - No current maps in our folders; Zenodo raw archive has 300 for the meteorites (low priority).
 - GAN dropped: brief asks for atoms+connectivity with confidence, not free generation.
 - Plan: F1 height-order test → G1 CPT stacks → G2 side-group generator (3D conformers, xTB) → F2 tip fit (leave-one-molecule-out) → G3 CPT/TOAT-Cl-2Br known-answer → G4 per-group confidence → H1 meteorite1 C37H26O isomers → D write-up.
+
+## Update 16 Dec, late afternoon
+- CORRECTION: CPTsample is NOT camptothecin. It is the Auto-HR-AFM dataset (Arias, Zhang, Zahl, Hollen, J. Phys. Chem. A 127, 6116 (2023), doi 10.1021/acs.jpca.3c01685): petroleum-based mixture molecules on Cu(111); COCO labels Close/Far/Good mark regions imaged too close / too far / well resolved (Good = single rings). CPT = probably coal-tar pitch, PP = petroleum pitch [inference from names]. No known answers.
+- Scale from annotations: median nearest-neighbour distance of Good ring centroids = 19.4 px -> ~0.127 A/px (2.46 A ring spacing).
+- `cpt_prep.py` -> hrafm/cpt_<mol>_T<series><first>/ (30 groups, crops around annotations).
+- F1 result: `--order mono` gives no gain (PTCDA +0.057 -> +0.056; H2Pc and TOAT identical): the free per-slice match is already height-ordered on real stacks. Not adopted.
+- New: `sidegroups.py` (RDKit, frozen planar core, MMFF; CH3, C2H5 up/flat, OH, OCH3 up/flat, CHO, NH2, Cl, Br, aza; --pairs di-methyl), `sg_recovery.py <n> group|null` (side-group calibration on sims), `cmp_runs.py`, rank_candidates flags `--klat --qscale --amp --blur` (tip settings, recorded in output json 'tip').
+- Running (laptop GPU, hard-mode calibration paused meanwhile): `run_pitch.sh` (polyhex on 6 pitch targets, then side-group variants of top-3 cores, then sg_recovery 16 group + 16 null; log runs/pitch_queue.log) then `tipfit.sh` (9 tip settings x PTCDA/H2Pc/TOAT; evaluate with `python3 tipfit_eval.py`).
+- Colab: official `google-colab-cli` 0.8.1 exists (PyPI, github.com/googlecolab/google-colab-cli). AI Pro includes 200 CU/month per Google help page (free student trials may not). Needs one-time OAuth by the user. Report: docs/colab_terminal_report.md.
