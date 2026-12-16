@@ -1,20 +1,41 @@
-# Hackathon 1.4: molecular structure from NC-AFM
+# Challenge 1.4: molecular structure from NC-AFM images
 
-Sim-to-real adaptation of Graph-AFM (SINGROUP) for experimental NC-AFM images, using PPAFM
-simulations with real-scan artifact augmentation.
+A calibrated analysis-by-synthesis workflow: simulate every candidate molecule with PPAFM, compare with the real slice stack,
+rank, and abstain unless the margin and z-score pass a rule calibrated on simulated stacks. Full walkthrough with figures:
+[`docs/approach.html`](docs/approach.html). One-page summary draft: [`docs/summary_draft.md`](docs/summary_draft.md).
 
-- `afm14/evalgraph.py` aligns a predicted atom set to a known structure and scores recall / precision.
-- `afm14/realdata.py` loads real stacks and runs a model.
-- `afm14/finetune.py` fine-tunes the pretrained model on freshly simulated, augmented AFM images.
-- `afm14/refs/` reference structures for validation molecules.
-- `patches/` local fixes to Graph-AFM (CPU peak finding, no nvcc needed).
+## Results in one table
+| Sample | Top hit | Margin / z | Decision |
+|---|---|---|---|
+| PTCDA (known; uncharged reference) | PTCDA, rank 1 of 252 | +0.057 / 6.0 | recovered; scale 0.125 Å/px found |
+| H2Pc (known; 136×139 frames) | H2Pc, rank 1 of 252 | +0.125 / 6.9 | recovered; scale 0.14 Å/px found |
+| TOAT_exp | 6-ring triangular cluster | +0.113 / 5.7 | accept skeleton only |
+| meteorite1, meteorite2 | 4-ring, 3-ring PAH | +0.015, +0.004 | abstain |
+| meteorite0 | no consistent frame size | n/a | no result |
 
-## Colab (A100)
-```python
-!git clone https://github.com/EmilioVenegas/afm-structure-hackathon /content/afm-repo
-# upload download.zip (the organisers' HRAFM data) to /content first
-!bash /content/afm-repo/colab_setup.sh
-%cd /content/hackaton/afm14
-!python finetune.py --out runs/colab1 --steps 6000 --bs 32 --lr 2e-4 --eval_every 500
+The earlier end-to-end network (Graph-AFM, fine-tuned) scored at chance on real PTCDA and was dropped. Free mutation search
+overfit (reached a higher score than the true PTCDA with an invented molecule). See the page for these and the other limits.
+
+## Layout
+- `afm14/candidates.py` builds the polyhex candidate list; `afm14/dedup_library.py` finds duplicate molecules.
+- `afm14/rank_candidates.py` is the scorer and two-pass ranking (config C = label masking + zero-padded linear correlation).
+- `afm14/sim_recovery.py` and `afm14/hard_recovery.py` run the calibration trials (`select_ood.py` picks out-of-library truths).
+- `afm14/run_ablation*.sh`, `summarize_ablation.py`, `run_unknowns.sh` reproduce the tables; `make_overlay.py` makes the figures.
+- `afm14/evalgraph.py`, `finetune.py`, `realdata.py`, `mutate_search.py`, `abs_test.py`, `ringspacing.py`: the failed or superseded attempts, kept for the record.
+- `patches/` fixes to Graph-AFM (CPU peak finding); `colab_setup.sh` sets up Colab.
+
+## Reproduce (Linux, NVIDIA GPU with OpenCL, about 8 GB)
+```bash
+# layout expected by the scripts: <root>/{afm14, Graph-AFM, hrafm}
+git clone https://github.com/SINGROUP/Graph-AFM && cd Graph-AFM && git clone https://github.com/ProkopHapala/ProbeParticleModel
+cd ProbeParticleModel && git checkout 99c152328808989f7a1f6206159b0d28cb03c17a && cd ..
+git apply ../afm-structure-hackathon/patches/graph_afm_cpu_peaks.patch && bash build.sh
+# Python 3.11 venv with numpy 1.23.5, torch, scipy, scikit-image, pyopencl, matplotlib; unzip the organisers' HRAFM data to <root>/hrafm
+cd ../afm14 && python candidates.py 8 && python dedup_library.py
+python rank_candidates.py TOAT_exp "library/polyhex/*.xyz" runs/final_TOAT_exp.json --cfg old --mask 1 --linear 1 --scales 0.07,0.09,0.11,0.13,0.16,0.20
+python sim_recovery.py 12 250            # truth present;  add `leave_out` for the wrong-answer distribution
+# hard mode needs runs/planar_cache.json (written by the first `python finetune.py` run, or recompute z-extents of Molecules/train/*.xyz)
+python select_ood.py && python hard_recovery.py 20 20 250   # select_ood.py needs RDKit
 ```
-Resume from a checkpoint with `--init runs/ft1/stepNNN.pth`.
+The organisers' image data and the Graph-AFM molecule database (133 MB, downloaded by `colab_setup.sh`) are not in this repo.
+The Colab recipe for the abandoned fine-tune is in `colab_setup.sh`.
