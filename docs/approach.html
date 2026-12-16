@@ -135,6 +135,7 @@
   <a href="#s7">7. Validation &amp; calibration</a>
   <a href="#s74">7.4 TOAT chemistry</a>
   <a href="#s76">7.6 Raw NetCDF &amp; meteorites</a>
+  <a href="#s77">7.7 Mixtures &amp; side groups</a>
   <a href="#s8">8. Running now &amp; limits</a>
   <a href="#s9">9. Glossary</a>
   <a href="#s10">10. Code map</a>
@@ -437,7 +438,15 @@ Decision: ACCEPT skeleton if (margin &ge; 0.07 AND z &ge; 4.0); otherwise ABSTAI
   <figcaption><b>2D calibration plane (final scorer, Config C):</b> first-pass margin vs first-pass distinct z-score across all 12 recovery trials (blue), 12 leave-out wrong hits (red &times;), known real molecules (green), and unknown real samples. Both axes are needed: every leave-out wrong hit sits below <code>z = 3.8</code> (even two 1-to-2-ring subgraph hits that reach margins 0.065&ndash;0.067), while <code>meteorite1</code> reaches <code>z = 5.2</code> with a small margin (+0.015). Real uncharged PTCDA (+0.057, z = 6.0) sits just outside our conservative <code>margin &ge; 0.07</code> cutoff.</figcaption>
 </figure>
 
-<p><b>Limits of this calibration:</b> (1) Observing 0 false accepts in 12 leave-out trials only bounds the true false-accept rate below ~20&ndash;25% (rule of three). (2) These trials are easier than reality because synthetic stacks come from the same neutral, flat PPAFM simulator as the library. A harder perturbed-physics + true out-of-library calibration is currently running (Section 8). (3) z-scores shift slightly between 250- and 1,044-molecule libraries, making margin the more portable axis.</p>
+<p><b>Limits of this calibration:</b> (1) Observing 0 false accepts in 12 leave-out trials only bounds the true false-accept rate below ~20&ndash;25% (rule of three). (2) These trials are easier than reality because synthetic stacks come from the same neutral, flat PPAFM simulator as the library. (3) z-scores shift slightly between 250- and 1,044-molecule libraries, making margin the more portable axis.</p>
+
+<p><b>Hard mode (40 more trials, <code>hard_recovery.py</code>).</b> To get closer to real data, the test stacks were made with a perturbed simulator that the library does not share: tip charge scaled 0.6&ndash;1.5&times;, lateral tip stiffness 0.15&ndash;0.45 N/m, molecule tilted 2&ndash;5&deg;, extra blur, a coloured burned-in label, plus the usual scan artifacts and continuous pixel size. 20 trials have a polyhex truth inside a 250-molecule library. In the other 20 the truth is a flat database molecule with partial charges and heteroatoms or non-hexagonal rings, so it is outside the library and every top hit is wrong. Trial 0 was scored on both the laptop and a Colab GPU and gave the same top hit, margin and z.</p>
+<table>
+  <tr><th>Hard-mode group (20 trials each)</th><th>Truth ranked 1st</th><th>Margin range</th><th>z range</th><th>Accepted (<code>m &ge; 0.07, z &ge; 4</code>)</th></tr>
+  <tr><td>Truth in library</td><td>15 / 20</td><td>0.001 to 0.089</td><td>2.6 to 4.3</td><td>0 / 20</td></tr>
+  <tr><td>Truth outside library (every hit wrong)</td><td>&ndash;</td><td>0.000 to 0.091</td><td>2.1 to 5.5</td><td><span class="bad">1 / 20</span></td></tr>
+</table>
+<p>The one wrong accept: the truth was a fluorinated aromatic molecule (C<sub>20</sub>H<sub>11</sub>F, PubChem CID 100250) and the top hit was a six-ring polyhex (C<sub>22</sub>H<sub>12</sub>) with margin 0.091 and z 5.5. Our guess is that the edge fluorine extends the outline like an extra ring; the best pixel size also sat at the edge of the search grid. Under perturbed physics the rule therefore still ranks the truth first most of the time but never accepts it, and it let one wrong answer through. Across both calibrations the rule accepted <b>1 wrong answer in 32</b> trials where the truth was absent, and <b>8 of 32</b> trials where it was present (all 8 in the clean set). A stricter margin of 0.10 would have rejected the wrong accept (and kept 6 of 12 clean true accepts), but we picked that number after seeing the result, so we report it only as a sensitivity check and keep 0.07 as the rule.</p>
 
 <h3>7.3 Unknown samples (final scorer, full 1,044 distinct polyhexes, widened scale 0.07&ndash;0.20 &Aring;/px)</h3>
 <p>With Config C fixed, the rule accepts one unknown sample and rejects the others. The meteorite rows below use a searched pixel size; §7.6 repeats them at the true pixel size from the raw files.</p>
@@ -562,6 +571,30 @@ Decision: ACCEPT skeleton if (margin &ge; 0.07 AND z &ge; 4.0); otherwise ABSTAI
   <tr><td>meteorite2 (molecule 6)</td><td>fused 7-ring <code>poly7_0018</code> (0.595)</td><td>ring chain <code>bi_0076</code> (0.589)</td><td>+0.002 / 2.9</td><td>0.543</td><td><span class="bad">abstain</span></td></tr>
 </table>
 <p>Widening the library to single-bond-linked chains, using the clean raw data and the measured scale did not produce a confident answer: the top molecules are separated by 0.001&ndash;0.006, which is the wrong-answer regime, and the fused-ring and chain families score almost identically. The flattened versions of the authors' proposals score below both. Our conclusion for the meteorites is unchanged and now much better supported: <b>the data do not single out a structure from any of these candidate families</b>, including the published proposals, so the correct output is to abstain.</p>
+
+<h3 id="s77">7.7 Mixture molecules and out-of-plane side groups (CPT sample)</h3>
+<p><b>What the sample is.</b> The <code>CPTsample</code> folder (50 <code>Cu111-CPT-*</code> and 10 <code>Cu111-PP-*</code> frames with COCO annotations labelled Close / Far / Good) matches the training data of Auto-HR-AFM (Arias, Zhang, Zahl, Hollen, <i>J. Phys. Chem. A</i> 127, 6116 (2023), doi 10.1021/acs.jpca.3c01685): molecules from petroleum-based mixtures on Cu(111). The labels mark regions imaged too close, too far, or well resolved, not structures, so there is no answer key. We read CPT as coal-tar pitch and PP as petroleum pitch from the names; that is a guess. Consecutive scan numbers show the same molecule at different heights, so <code>cpt_prep.py</code> cuts the frames into 30 per-molecule stacks around the annotated regions.</p>
+<p><b>Scale from the annotations.</b> The well-resolved ("Good") regions are single rings. The median distance between neighbouring ring centres is 19.4 px, which with the 2.46 &Aring; ring spacing of a benzenoid lattice gives about 0.127 &Aring;/px. We searched 0.11&ndash;0.14 &Aring;/px.</p>
+<p><b>Ring frameworks.</b> Six clean single-molecule stacks were ranked against the 1,044 distinct fused-hexagon molecules:</p>
+<table>
+  <tr><th>Molecule</th><th>Top framework</th><th>Score</th><th>Margin / z</th><th>Decision</th></tr>
+  <tr><td>TS270</td><td>7-ring C<sub>26</sub>H<sub>14</sub> (<code>poly7_0266</code>)</td><td>0.920</td><td>+0.102 / 4.8</td><td><span class="ok">accept</span></td></tr>
+  <tr><td>TS267</td><td>same C<sub>26</sub>H<sub>14</sub></td><td>0.864</td><td>+0.089 / 5.3</td><td><span class="ok">accept</span></td></tr>
+  <tr><td>TS280</td><td>6-ring <code>poly6_0080</code></td><td>0.631</td><td>+0.068 / 5.7</td><td><span class="bad">abstain</span> (just below 0.07)</td></tr>
+  <tr><td>TS518</td><td><code>poly5_0019</code></td><td>0.771</td><td>+0.018 / 5.4</td><td><span class="bad">abstain</span></td></tr>
+  <tr><td>TS306</td><td><code>poly7_0250</code></td><td>0.659</td><td>+0.010 / 4.3</td><td><span class="bad">abstain</span></td></tr>
+  <tr><td>TS332</td><td><code>poly8_0249</code></td><td>0.458</td><td>+0.005 / 3.7</td><td><span class="bad">abstain</span></td></tr>
+</table>
+<p>TS270 and TS267 are separate molecules scored independently, and both give the same C<sub>26</sub>H<sub>14</sub> framework. Two cautions: their best pixel size (0.14) was at the top of the searched range, and the hard-mode calibration (&sect;7.2) produced one wrong accept at margin 0.091. TS270 would also pass a stricter 0.10 margin; TS267 would not.</p>
+<p><b>Side-group generator.</b> <code>sidegroups.py</code> takes a flat framework and, at every symmetry-distinct edge C&ndash;H, writes one variant per group: CH<sub>3</sub>, C<sub>2</sub>H<sub>5</sub>, OH, OCH<sub>3</sub>, CHO, NH<sub>2</sub>, Cl, Br, or a ring nitrogen in place of the C&ndash;H. The framework atoms are held at their positions; the group gets a force-field (MMFF) geometry on the tip side of the plane, and ethyl and methoxy come in two shapes, standing up (90&deg;) and lying flat (0&deg;). For each stack we ran it on the three best frameworks (about 270&ndash;400 variants) and scored them with the same scorer.</p>
+<p><b>Side-group calibration on simulations</b> (<code>sg_recovery.py</code>). In each trial a random 5&ndash;6-ring framework and all its variants form the library; the test stack is one variant (or the bare framework), simulated with the usual nuisances (tip height, rotation, mirror, continuous pixel size, scan artifacts).</p>
+<table>
+  <tr><th>Truth</th><th>Trials</th><th>Right group at right site</th><th>Gain of best group over bare framework</th></tr>
+  <tr><td>One side group</td><td>16</td><td><span class="ok">16 / 16</span></td><td>+0.005 (ring N) to +0.557 (ethyl); OH +0.012; all others &ge; +0.068</td></tr>
+  <tr><td>Bare framework (no group)</td><td>16</td><td>&ndash;</td><td>wrong groups gain at most +0.004</td></tr>
+</table>
+<p>In clean simulations, then, the scorer finds the right group and position every time, and a gain above about 0.01 means a group is present. A ring nitrogen (+0.005) cannot be told apart from no group. On real data the noise is larger: on frameworks that are not the top hit, unrelated groups gain up to about 0.05, so the clean threshold is too permissive for real stacks.</p>
+<p><b>Result on the real stacks.</b> The one clear case is <b>TS332</b>, the stack with a bright spot at one end. On all three candidate frameworks the bare molecule scores 0.39&ndash;0.44 and adding an ethyl or methoxy group raises it to 0.75&ndash;0.76, a gain of +0.32 to +0.36. Both the upright and the lying-flat shapes score this high; both put hydrogens 0.9&ndash;2 &Aring; above the ring plane. That gain is far above any noise level we have seen, so we report <b>a side group with atoms above the ring plane on TS332</b>. Which group it is (ethyl and methoxy are within 0.002), its shape, where it sits and what the framework is are not resolved. One caution: the variants with a group fit best at 0.11 &Aring;/px, the bottom of the searched range, while the bare frameworks preferred 0.14. For TS270, the accepted framework scores best with no group at all. On the other stacks the gains are 0.002&ndash;0.037, within the real-data noise, so we report no side group.</p>
 
 <h2 id="s8">8. What is running now &amp; next steps</h2>
 <ul>
