@@ -27,3 +27,10 @@
 
 ## Cluster
 - Saarland HTCondor (`conduit`/`conduit2`): SSH key rejected since this session; password login hangs; port 22 now rejects our IP (likely ban). User must open ticket at ticket.cs.uni-saarland.de (account nnti_2026_team202, IP 10.212.33.46). Password was shared in chat: change it afterwards. Job scripts ready in `afm14/cluster/` (stage.sh, setup.sh, run.sh, *.sub.in); `hard_recovery.py` now has gen/score/collect subcommands for parallel jobs.
+
+## Brief (challenge 1.4, Altman/Zahl) and plan from 16 Dec evening
+- Brief asks: workflow; candidate structures with atom identities and connectivity; **particular focus on slightly out-of-plane side groups** beyond the aromatic core; statistical confidence. Inputs: Δf images, tunnelling-current maps, background info; PPAFM for validation.
+- `hrafm/CPTsample` was never analysed: 50 `Cu111-CPT-*` frames (TI/TS series, 330x330 jpeg) + 10 `Cu111-PP-*`, `annotations.json` = COCO regions labelled Close/Far/Good (no structures). CPT is presumably camptothecin (out-of-plane ethyl + OH on sp3 C20): known-answer side-group test. PP unknown.
+- No current maps in our folders; Zenodo raw archive has 300 for the meteorites (low priority).
+- GAN dropped: brief asks for atoms+connectivity with confidence, not free generation.
+- Plan: F1 height-order test → G1 CPT stacks → G2 side-group generator (3D conformers, xTB) → F2 tip fit (leave-one-molecule-out) → G3 CPT/TOAT-Cl-2Br known-answer → G4 per-group confidence → H1 meteorite1 C37H26O isomers → D write-up.
