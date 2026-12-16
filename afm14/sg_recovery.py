@@ -45,9 +45,10 @@ def variant_key(name):
 def main():
     n_trials, mode = int(sys.argv[1]), sys.argv[2]
     seed = int(sys.argv[3]) if len(sys.argv) > 3 else 11
+    hard = len(sys.argv) > 4 and sys.argv[4] == 'hard'
     assert mode in ('group', 'null')
     random.seed(seed); np.random.seed(seed)
-    tag = f'sg_{mode}'
+    tag = f'sg_{mode}' + ('_hard' if hard else '')
     cores = sorted(glob.glob(os.path.join(HERE, 'library', 'polyhex', 'poly[56]_*.xyz')))
     simroot = os.path.join(HERE, '..', 'hrafm', f'_sim_{tag}'); shutil.rmtree(simroot, ignore_errors=True)
     env = oclu.OCLEnvironment(i_platform=0); FFcl.init(env); oclr.init(env)
@@ -66,8 +67,20 @@ def main():
         else:
             truth = random.choice([p for p in lib if not p.endswith('__H.xyz')])
         d = random.uniform(4.9, 5.5); px = random.uniform(0.10, 0.15); ang = random.uniform(0, 360); mir = random.random() < 0.5
-        gen = InverseAFMtrainer(af, [], [truth], batch_size=1, distAbove=d, iZPPs=[8], Qs=[[-10, 20, -10, 0]], QZs=[[0.1, 0, -0.1, 0]])
+        q = 1.0
+        if hard:                                                       # perturbed physics, as in hard_recovery.py
+            from hard_recovery import tilted_copy
+            tilted_copy(truth, '/dev/shm/sg_truth.xyz', random.uniform(2, 5)); truth_sim = '/dev/shm/sg_truth.xyz'
+            af.scanner.stiffness = np.array([random.uniform(0.15, 0.45)] * 2 + [0.0, 30.0], dtype=np.float32) / -16.0217662
+            q = random.uniform(0.6, 1.5)
+        else:
+            truth_sim = truth
+        gen = InverseAFMtrainer(af, [], [truth_sim], batch_size=1, distAbove=d, iZPPs=[8], Qs=[[-10 * q, 20 * q, -10 * q, 0]], QZs=[[0.1, 0, -0.1, 0]])
         X, _, _ = next(iter(gen)); x = X[0][0].copy()
+        if hard:
+            from scipy.ndimage import gaussian_filter
+            s = random.uniform(0.3, 1.0)
+            x = np.stack([gaussian_filter(x[..., k], s) for k in range(x.shape[-1])], -1)
         if mir:
             x = x[::-1]
         x = ndrot(x, ang, axes=(0, 1), reshape=False, order=1, mode='nearest')

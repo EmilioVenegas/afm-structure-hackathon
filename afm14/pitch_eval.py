@@ -23,10 +23,11 @@ def vkey(name):
     return core, tag
 
 
-thr = None
-if os.path.exists('runs/sg_null_summary.json'):
-    null = [r['gain'] for r in json.load(open('runs/sg_null_summary.json'))]
-    thr = float(np.max(null))                      # gain a wrong group reached on a bare core in simulation
+thr, thr_src = None, None
+for src in ('runs/colab/runs/sg_null_hard_summary.json', 'runs/sg_null_hard_summary.json', 'runs/sg_null_summary.json'):
+    if os.path.exists(src):
+        thr, thr_src = float(np.max([r['gain'] for r in json.load(open(src))])), src   # largest gain a wrong group reached on a bare core
+        break
 out = {}
 for f in sorted(glob.glob('runs/pitch_core_cpt_*.json')):
     t = f[len('runs/pitch_core_'):-5]
@@ -50,7 +51,7 @@ for f in sorted(glob.glob('runs/pitch_core_cpt_*.json')):
         r['sidegroups'] = gains
     out[t] = r
 json.dump(out, open('runs/pitch_summary.json', 'w'), indent=1)
-print(f'side-group threshold (max gain of a wrong group on a bare core, simulations): {thr}')
+print(f'side-group threshold = largest gain of a wrong group on a bare core in simulation: {thr} ({thr_src})')
 for t, r in out.items():
     line = f"{t:16s} core {r['core']:16s} {r['core_score']:.3f}  margin {r['margin']:+.3f}  z {r['z']:.1f}  px {r['px']}"
     print(line)

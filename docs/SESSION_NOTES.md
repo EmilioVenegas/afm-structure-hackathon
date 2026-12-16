@@ -60,3 +60,10 @@
 - 17:50: `colab exec` connection drops after ~8 min ("Connection was lost") but the cell keeps running on the kernel (status shows the runner still executing; new `exec` calls queue behind it, so check with `colab ssh -s afm -- '...'` instead).
 - A100, L4 and G4 all return 503 (maybe the Colab ToS must be accepted once in a browser); only T4 allocates.
 - New split: Colab T4 = hard-mode trials 7-39 then 0 (colab_runner.py, hard only); results downloaded every 20 min to afm14/runs/colab/runs/ (log runs/colab/dl.log). Laptop RTX 4060 = run_pitch.sh -> tipfit.sh -> run_h1.sh (each waits for the previous).
+
+## Update 17 Dec ~00:00
+- Pitch queue done (6 targets). Framework: TS270 & TS267 -> same C26H14 7-ring (poly7_0266 = poly6_0068 dedup), margin +0.102/+0.089, z 4.8/5.3 (pass; px 0.14 at grid edge -> run_scalecheck.sh queued with 0.13-0.16). TS280 poly6_0080 +0.068 z 5.7 (just below). TS518/TS306/TS332 abstain on framework.
+- TS332 (bright blob at one end): bare cores ~0.42 -> +C2H5(up)/OCH3(up) 0.76, gain +0.32..0.36; group identity/site unresolved (margins <=0.002).
+- Side-group calibration, clean sims: group 16/16 exact (group+site); null (16) max wrong-group gain +0.004. Real data shows unrelated gains up to ~0.02-0.05 on wrong cores, so the clean-sim threshold is too permissive -> perturbed-physics side-group calibration (`sg_recovery.py 16 null 23 hard`, `16 group 29 hard`) queued on Colab after the hard-mode run (bg chain; results to runs/colab/runs/sg_*_hard*). pitch_eval.py prefers the hard null threshold when present.
+- Hard-mode so far: in 20/20 done, 0 accepted, 15 top-1, margins 0.001-0.089; ood 15/20, 0 accepted, margins <=0.045 (z up to 5.4).
+- Laptop queue after pitch: sg_null (clean) -> tipfit.sh -> run_h1.sh -> run_scalecheck.sh.
