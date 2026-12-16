@@ -487,12 +487,35 @@ Decision: ACCEPT skeleton if (margin &ge; 0.07 AND z &ge; 4.0); otherwise ABSTAI
 </ul>
 <p>Doing better would need reliable per-sample pixel sizes and surface-adsorbed (not gas-phase) geometries for flexible, non-planar molecules. We stopped here rather than present a structure we cannot defend.</p>
 
+<h3>7.6 The raw microscope files: true pixel size, and the meteorite matches collapse</h3>
+<p>The paper's Zenodo deposit (doi:10.5281/zenodo.18891055) contains the raw GXSM NetCDF scans (<code>MurchisonAcetonHRAFMMaps.zip</code>, 704&nbsp;MB, 3,214 files). 101 raw files match the scan numbers in our meteorite PNG names. They record the real scan window, so the pixel size no longer has to be searched:</p>
+<table>
+  <tr><th>Sample</th><th>True pixel size (raw files)</th><th>What our search had picked</th></tr>
+  <tr><td>meteorite0</td><td>0.1354&ndash;0.1357 &Aring;/px</td><td>not run</td></tr>
+  <tr><td>meteorite1</td><td>0.1364&ndash;0.1368 &Aring;/px</td><td>0.09</td></tr>
+  <tr><td>meteorite2</td><td>0.1364&ndash;0.1368 &Aring;/px</td><td>0.07 (edge of the search)</td></tr>
+</table>
+<p>The PNG exports are plain crops at the original pixel size: one raw file is 141 px wide for 19.13 &Aring;, exactly our 141-px crop. We also regenerated label-free stacks straight from the raw &Delta;f arrays (<code>rawdata.py</code>), locating each PNG inside its raw scan by cross-correlation (NCC 0.80&ndash;0.97 for meteorite1/2, about 0.7 for meteorite0). The raw files do not contain a usable tip-height axis (<code>rangez</code>/<code>dz</code> are placeholders).</p>
+<p><b>Re-ranking at the true pixel size</b> (PNG stacks, full fused-hexagon list plus the transcribed proposals, scale fixed at 0.1354/0.1364, each molecule counted once):</p>
+<table>
+  <tr><th>Sample</th><th>Top score at true scale (was)</th><th>First-pass margin</th><th>z</th><th>Decision</th></tr>
+  <tr><td>meteorite1</td><td>0.399 (0.442 at the wrong scale)</td><td>+0.001</td><td>3.3</td><td><span class="bad">abstain</span></td></tr>
+  <tr><td>meteorite2</td><td>0.451 (0.460)</td><td>+0.000</td><td>3.0</td><td><span class="bad">abstain</span></td></tr>
+</table>
+<p>Both samples land squarely in the wrong-answer regime of the calibration (margins 0.001&ndash;0.067, z 2.7&ndash;3.8). The scores <i>fell</i> at the correct scale, which confirms the earlier meteorite hits were scale artifacts. The abstention now rests on the measured scale, not on a searched one.</p>
+<p><b>Two checks that did not become filters.</b></p>
+<ul>
+  <li><b>Measured formulas.</b> The deposit lists 19,706 formulas measured by negative-ion FT-ICR MS in the acetone extract. 69% have odd H counts, so they are ions, most likely [M&minus;H]<sup>&minus;</sup>. Matching candidates as (C, H&minus;1, N, O): the transcribed proposal for molecule 13 (C<sub>37</sub>H<sub>26</sub>O) appears as C<sub>37</sub>H<sub>25</sub>O, which is supporting evidence at the formula level. None of the pure hydrocarbons (polyhexes, the molecule-6 proposal) match, but hydrocarbons barely ionise in negative ESI, so their absence means nothing. We use the list only as positive evidence for O/N-containing candidates.</li>
+  <li><b>Molecule size.</b> A segmentation-based size measurement underestimated the known PTCDA by about 30% (9.8&times;5.1 &Aring; against 13.9&times;7.3 &Aring; for the padded structure), so it is reported as a diagnostic and not used to reject candidates.</li>
+</ul>
+<p><b>Geometry correction.</b> Gas-phase conformers of single-bond-linked ring chains were 2.7&ndash;8.5 &Aring; thick, while the simulation box is 6 &Aring; tall and the tip only senses the top ~1 &Aring;. The earlier proposal tests in &sect;7.5 used such conformers, which partly explains their poor scores. All further runs use planar copies or copies with heavy-atom corrugation compressed to &le;0.8 &Aring;, as expected for molecules adsorbed on Cu(111).</p>
+<p><b>Running now:</b> the label-free raw stacks (meteorite1 restricted to the clean 203&times;205 frames) against 2,323 candidates: the fused-hexagon list, 600 single-bond-linked aromatic chains (2&ndash;4 units such as biphenyl, terphenyl, naphthyl-phenanthrene and fluorenyl chains, built with RDKit) in planar and adsorbed geometries, and the planar/adsorbed proposals. Results will be added here.</p>
+
 <h2 id="s8">8. What is running now &amp; next steps</h2>
 <ul>
-  <li><b>Hard-mode calibration (running now on GPU, <code>hard_recovery.py</code>):</b> Perturbed tip stiffness, small molecular tilt, extra Gaussian blur, coloured labels, continuous pixel size, and <b>true out-of-library truths</b> (flat real organic molecules from the Graph-AFM database that are not polyhexes) &mdash; directly addressing the same-simulator limitation of the 12+12 trials and tightening the false-accept upper bound.</li>
-  <li><b>Independent pixel-size estimate (tried, not usable):</b> Ring-centre spacing from the sharpest slice gave 0.076 to 0.083 &Aring;/px for PTCDA, whose true value is 0.125, so it cannot serve as a cross-check. It did agree for H2Pc (0.139 to 0.153 vs 0.14 from correlation) and roughly for TOAT_exp (0.095 to 0.104 vs 0.11), but one failure on the only known-scale sample rules it out. The blob detector probably locks onto structures larger than single rings; this was not debugged further.</li>
-  <li><b>Optional locked-pose heteroatom/group control:</b> Testing constrained group addition on a fixed skeleton with PTCDA as a strict pass/fail control before making any heteroatom claim on <code>TOAT_exp</code>.</li>
-  <li><b>Submission deliverables:</b> 1&ndash;2 page summary, presentation video, and Miro team card.</li>
+  <li><b>Raw-stack meteorite ranking (running, local GPU):</b> see the end of &sect;7.6.</li>
+  <li><b>Hard-mode calibration (local GPU, resumes after the raw-stack run):</b> 40 trials with perturbed physics and out-of-library truths; 4 finished so far, all in-library truths ranked first but with margins 0.026&ndash;0.046, below the acceptance threshold. The Saarland GPU cluster that was meant to run these in parallel is unreachable (SSH blocked for our address; admin ticket needed), so the trials run overnight on the laptop.</li>
+  <li><b>Submission:</b> 1&ndash;2 page summary (drafted), 2-minute video (script drafted), Miro team card.</li>
 </ul>
 
 <h2 id="s9">9. Glossary (plain-language cheat sheet)</h2>
