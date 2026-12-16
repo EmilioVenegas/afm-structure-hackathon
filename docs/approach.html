@@ -107,8 +107,22 @@
   <li><b>Input:</b> a stack of grey-scale non-contact AFM images of a single flat molecule at different tip heights, exported as PNG/JPEG with <i>no</i> pixel size, <i>no</i> tip-height spacing, burned-in coloured labels, and sometimes mixed scan windows.</li>
   <li><b>Why not a neural network?</b> Both a pretrained Graph-AFM network and our fine-tuned version failed to beat a random-dot chance baseline on real PTCDA (Section 6).</li>
   <li><b>Our solution (analysis-by-synthesis):</b> take a deduplicated library of 1,044 planar ring-fused molecules (expanded to 1,655 distinct molecules with 600 single-bond biaryl chains for the raw-stack meteorite test), simulate each with a physics simulator (<b>PPAFM</b>), clean both real and simulated stacks identically, and rank candidates by zero-padded linear correlation across scale, height, angle, mirror, and translation (Sections 3&ndash;4).</li>
-  <li><b>Calibrated verdicts:</b> on known molecules (uncharged PTCDA; single-window H2Pc) the true structure ranks <b>1st of 252</b>; on 12+12 simulated calibration trials we get <b>12/12 recovery</b> and a conservative acceptance rule (<code>margin &ge; 0.07</code> and <code>z &ge; 4</code>). On the unknowns, <code>TOAT_exp</code> passes blind for its 6-ring triangular skeleton (later confirmed as TOAT, with targeted chemistry tests in &sect;7.4), while the meteorite samples cleanly abstain &mdash; even at their exact NetCDF pixel size on label-free raw arrays (&sect;7.6).</li>
+  <li><b>Calibrated verdicts:</b> on known molecules (uncharged PTCDA; single-window H2Pc) the true structure ranks <b>1st of 252</b>; on 12+12 simulated calibration trials we get <b>12/12 recovery</b> and a conservative acceptance rule (<code>margin &ge; 0.07</code> and <code>z &ge; 4</code>). On the unknowns, <code>TOAT_exp</code> passes blind for its 6-ring triangular skeleton (later confirmed as TOAT, with targeted chemistry tests in &sect;7.4), while the meteorite samples are rejected, also at their exact NetCDF pixel size on label-free raw arrays (&sect;7.6).</li>
 </ul>
+</div>
+
+<div class="card">
+<b>How this answers the challenge brief</b>
+<table>
+  <tr><th>The brief asks for</th><th>What we deliver</th><th>Where</th></tr>
+  <tr><td>A workflow from the measured data to structures</td><td>Analysis by synthesis: clean the stack, simulate every candidate with PPAFM, rank by correlation over scale, height, angle, mirror and shift</td><td>&sect;3&ndash;4</td></tr>
+  <tr><td>Use of background information</td><td>Measured mass-spec formula lists as positive evidence for O/N-containing candidates; true pixel size from the raw NetCDF files; ring spacing from the pitch-sample annotations as a scale prior</td><td>&sect;7.6, &sect;7.7</td></tr>
+  <tr><td>Rules of chemistry</td><td>Every candidate is a valid closed-shell molecule built by RDKit (ring frameworks, ring chains, side-group variants); no free-form atom placement, because that fooled the scorer (&sect;5)</td><td>&sect;5, &sect;7.7</td></tr>
+  <tr><td>Atom identities and connectivity</td><td>Ranked candidate structures; heteroatom and halogen tests on TOAT and TOAT-Cl-2Br</td><td>&sect;7.4</td></tr>
+  <tr><td>Out-of-plane side groups</td><td>Side-group generator (CH<sub>3</sub>, C<sub>2</sub>H<sub>5</sub>, OH, OCH<sub>3</sub>, CHO, NH<sub>2</sub>, Cl, Br, ring N) with 3D group geometry on a flat core, applied to the pitch-mixture molecules, plus a simulation calibration of when a group is supported</td><td>&sect;7.7</td></tr>
+  <tr><td>Statistical confidence</td><td>Acceptance rule calibrated on simulated trials with the truth present and with the truth left out; the same procedure for side groups</td><td>&sect;7.2, &sect;7.7</td></tr>
+  <tr><td>Tunnelling-current maps</td><td>Not used: the provided folders contain only &Delta;f images. The meteorite raw archive has current maps; we did not get to them.</td><td>&ndash;</td></tr>
+</table>
 </div>
 
 <nav class="toc" aria-label="Contents">

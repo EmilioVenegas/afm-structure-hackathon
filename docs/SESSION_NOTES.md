@@ -43,3 +43,12 @@
 - New: `sidegroups.py` (RDKit, frozen planar core, MMFF; CH3, C2H5 up/flat, OH, OCH3 up/flat, CHO, NH2, Cl, Br, aza; --pairs di-methyl), `sg_recovery.py <n> group|null` (side-group calibration on sims), `cmp_runs.py`, rank_candidates flags `--klat --qscale --amp --blur` (tip settings, recorded in output json 'tip').
 - Running (laptop GPU, hard-mode calibration paused meanwhile): `run_pitch.sh` (polyhex on 6 pitch targets, then side-group variants of top-3 cores, then sg_recovery 16 group + 16 null; log runs/pitch_queue.log) then `tipfit.sh` (9 tip settings x PTCDA/H2Pc/TOAT; evaluate with `python3 tipfit_eval.py`).
 - Colab: official `google-colab-cli` 0.8.1 exists (PyPI, github.com/googlecolab/google-colab-cli). AI Pro includes 200 CU/month per Google help page (free student trials may not). Needs one-time OAuth by the user. Report: docs/colab_terminal_report.md.
+
+## Update 16 Dec 14:45: Colab in use
+- User logged in to `colab` CLI (oauth2); balance 596.89 CU. L4 gave 503; T4 session `afm` is running. Only ONE GPU session allowed at a time, and only ONE `colab ssh` connection at a time (use `colab exec -s afm -f script.py` for checks: `afm14/cluster/colab_check.py`).
+- VM setup: `afm14/cluster/colab_prep.sh` (bundle /tmp/afm_bundle.tgz = Graph-AFM/{ProbeParticleModel,src} + afm14 code + polyhex + ood molecules; ICD registration; numpy-2 seds). OpenCL works (NVIDIA CUDA platform, Tesla T4).
+- Hard-mode calibration moved to Colab: `hard_recovery.py gen 20 20 250` regenerated the same trials (truths of trials 0-6 identical to the local run). Scoring trials 0 and 7-39 detached on Colab -> /content/hackaton/afm14/runs/hard_row_*.json, log hard_colab.log. Local rows 0-6 saved as afm14/runs/hard_row_00..06.json (trial 0 re-scored on Colab as a consistency check). Local old process killed.
+- Also on Colab (same VM, concurrently): `colab_jobs2.sh` = tip-setting scan (runs/tip_*.json) then H1 (runs/h1_iso_meteorite1.json). Local tipfit.sh/run_h1.sh were cancelled.
+- H1 library: `formula_iso.py` -> library/iso_C37H26O (2610 molecules, exact C37H26O: ring chains + one CHO/OH/OCH3 + 0-3 methyls). Max Morgan Tanimoto to the authors' molecule-13 proposal is 0.44 (the proposal's partly saturated CHO unit is not generable).
+- Laptop GPU: run_pitch.sh (pitch cores + side groups, then sg_recovery group/null). Summarise with `python3 pitch_eval.py`.
+- When done: fetch with `colab download -s afm <remote> <local>`, then `colab stop -s afm`.
