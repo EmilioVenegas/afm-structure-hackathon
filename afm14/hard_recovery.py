@@ -40,8 +40,8 @@ def tilted_copy(src, dst, deg):
             f.write(' '.join([r[0], f'{v[0]:.6f}', f'{v[1]:.6f}', f'{v[2]:.6f}'] + r[4:]) + '\n')
 
 
-def main():
-    n_in, n_ood = int(sys.argv[1]), int(sys.argv[2]); lib_size = int(sys.argv[3]) if len(sys.argv) > 3 else 250
+def generate(n_in, n_ood, lib_size=250):
+    """Phase 1 (needs the simulator): write every trial stack and runs/hard_trials.json (candidate lists, no symlinks)."""
     canon = json.load(open(os.path.join(HERE, 'library', 'dedup.json')))['canon']
     random.seed(21); np.random.seed(21)
     env = oclu.OCLEnvironment(i_platform=0); FFcl.init(env); oclr.init(env)
@@ -78,37 +78,53 @@ def main():
             im = Image.fromarray(sl.T.astype(np.uint8)).convert('RGB')
             ImageDraw.Draw(im).text((4, im.size[1] - 14), f'-{30 + k * 0.4:.2f} A', fill=(210, 20, 20))   # coloured burned-in label
             im.save(os.path.join(d_dir, f'{k:02d}.png'))
-        libdir = os.path.join(simroot, f'lib{t:02d}'); os.makedirs(libdir)
-        for p in ([truth] if grp == 'in' else []) + others:
-            os.symlink(os.path.abspath(p), os.path.join(libdir, os.path.basename(p)))
-        trials.append(dict(t=t, grp=grp, truth=truth, px=px, libdir=libdir, out=os.path.join(HERE, 'runs', f'hard_{t:02d}.json')))
-    del gen, af, env
-    import gc; gc.collect()
+        members = [os.path.basename(p) for p in ([truth] if grp == 'in' else []) + others]
+        trials.append(dict(t=t, grp=grp, truth=os.path.basename(truth), px=px, members=members))
+    json.dump(trials, open(os.path.join(HERE, 'runs', 'hard_trials.json'), 'w'))
+    print(len(trials), 'trial stacks written to', simroot)
+
+
+def score(t):
+    """Phase 2 for one trial (scorer only; safe to run as an independent cluster job)."""
+    canon = json.load(open(os.path.join(HERE, 'library', 'dedup.json')))['canon']
+    tr = json.load(open(os.path.join(HERE, 'runs', 'hard_trials.json')))[t]
+    lst = os.path.join(HERE, 'runs', f'hard_list_{t:02d}.txt'); open(lst, 'w').write('\n'.join(tr['members']) + '\n')
+    out = os.path.join(HERE, 'runs', f'hard_{t:02d}.json')
     flags = os.environ.get('RANK_FLAGS', '--cfg old --mask 1 --linear 1').split()
-    results = []
-    for tr in trials:
-        cmd = [sys.executable, os.path.join(HERE, 'rank_candidates.py'), f"_sim_hard/h{tr['t']:02d}", os.path.join(tr['libdir'], '*.xyz'), tr['out'],
-               '--refine', '20'] + flags
-        subprocess.run(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-        J = json.load(open(tr['out']))
-        s1, seen = {}, set()
-        for k, v in J['stage1'].items():
-            c = canon.get(k, k)
-            if c not in seen: seen.add(c); s1[k] = v
-        sc = np.array([v[0] for v in s1.values()]); order = sorted(s1, key=lambda k: -s1[k][0])
-        tn = os.path.basename(tr['truth'])
-        rank1 = order.index(tn) + 1 if (tr['grp'] == 'in' and tn in order) else None
-        margin = s1[order[0]][0] - s1[order[1]][0]; z = (s1[order[0]][0] - sc.mean()) / sc.std()
-        results.append(dict(trial=tr['t'], grp=tr['grp'], truth=tn, rank_stage1=rank1, top=order[0], top_score=s1[order[0]][0], margin=margin, z=z,
-                            true_px=tr['px'], best_px=s1[order[0]][2], accept=bool(margin >= 0.07 and z >= 4)))
-        print(results[-1], flush=True)
-        json.dump(results, open(os.path.join(HERE, 'runs', 'hard_summary.json'), 'w'))
+    cmd = [sys.executable, os.path.join(HERE, 'rank_candidates.py'), f'_sim_hard/h{t:02d}', os.path.join(HERE, 'library', 'polyhex', '*.xyz'), out,
+           '--list', lst, '--refine', '20'] + flags
+    subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL)
+    J = json.load(open(out))
+    s1, seen = {}, set()
+    for k, v in J['stage1'].items():
+        c = canon.get(k, k)
+        if c not in seen: seen.add(c); s1[k] = v
+    sc = np.array([v[0] for v in s1.values()]); order = sorted(s1, key=lambda k: -s1[k][0])
+    rank1 = order.index(tr['truth']) + 1 if (tr['grp'] == 'in' and tr['truth'] in order) else None
+    margin = s1[order[0]][0] - s1[order[1]][0]; z = (s1[order[0]][0] - sc.mean()) / sc.std()
+    row = dict(trial=t, grp=tr['grp'], truth=tr['truth'], rank_stage1=rank1, top=order[0], top_score=s1[order[0]][0], margin=margin, z=z,
+               true_px=tr['px'], best_px=s1[order[0]][2], accept=bool(margin >= 0.07 and z >= 4))
+    json.dump(row, open(os.path.join(HERE, 'runs', f'hard_row_{t:02d}.json'), 'w'))
+    print(row, flush=True)
+
+
+def collect():
+    rows = [json.load(open(f)) for f in sorted(glob.glob(os.path.join(HERE, 'runs', 'hard_row_*.json')))]
+    json.dump(rows, open(os.path.join(HERE, 'runs', 'hard_summary.json'), 'w'))
     for g in ('in', 'ood'):
-        R = [r for r in results if r['grp'] == g]
+        R = [r for r in rows if r['grp'] == g]
         if R:
             print(g, 'n', len(R), 'accepted', sum(r['accept'] for r in R), end=' ')
             print('| top-1 correct', sum(r['rank_stage1'] == 1 for r in R) if g == 'in' else '-', '| margin range', round(min(r['margin'] for r in R), 3), round(max(r['margin'] for r in R), 3))
 
 
 if __name__ == '__main__':
-    main()
+    cmd = sys.argv[1]
+    if cmd == 'gen':
+        generate(int(sys.argv[2]), int(sys.argv[3]), int(sys.argv[4]) if len(sys.argv) > 4 else 250)
+    elif cmd == 'score':
+        score(int(sys.argv[2]))
+    elif cmd == 'collect':
+        collect()
+    else:
+        raise SystemExit('usage: hard_recovery.py gen <n_in> <n_ood> [lib] | score <t> | collect')

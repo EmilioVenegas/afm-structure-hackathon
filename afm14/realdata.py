@@ -7,7 +7,7 @@ from scipy.ndimage import zoom
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, '..', 'Graph-AFM', 'src'))
-from models import load_pretrained_model  # noqa: E402
+# Graph-AFM's models are imported lazily in load_model()
 
 DATA = os.path.join(HERE, '..', 'hrafm')
 PX_MODEL = 0.125                      # A/px of the training grid
@@ -52,6 +52,7 @@ def prepare(stack, z_idx, invert=True, px=PX_MODEL, size=192):
 
 
 def load_model(path_or_kind, device='cuda'):
+    from models import load_pretrained_model   # lazy: the scorer only needs the data helpers, not Graph-AFM's compiled extensions
     if os.path.exists(str(path_or_kind)):
         m = load_pretrained_model('random', device=device)
         sd = torch.load(path_or_kind, map_location=device)

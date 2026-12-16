@@ -36,12 +36,18 @@ The truth was ranked first in all 12 trials (pixel size within 0.01 Å/px). The 
 | meteorite2 | 3-ring PAH | +0.004 / 3.3 | abstain |
 | meteorite0 | no consistent frame size | n/a | no result |
 
-TOAT_exp's skeleton agrees with the picture (outline and six ring centres). We do **not** claim which ring atoms are carbon, nitrogen or oxygen, and we did not run `TOAT-Cl-2Br`.
+### The samples turned out to be identifiable afterwards
+**TOAT_exp is a known molecule**: TOAT, 1,5,9-trioxo-13-azatriangulene (Kurki et al., ACS Nano 2024). Its framework is exactly the 6-ring triangle the pipeline picked blind out of 1,044 candidates, so the skeleton call was correct and TOAT_exp becomes a third validation molecule.
+
+Given the known answer, we built 11 candidates on that framework varying only the chemistry. The true molecule (N centre, three C=O bridges) ranked first both with and without partial charges (0.805 / 0.855), ahead of an NH variant (0.783 / 0.829) and plain triangulene (0.766 / 0.787). The margin, +0.02, is below our acceptance threshold and within the range wrong answers reached in calibration, so this is a consistency check rather than a heteroatom identification. On `TOAT-Cl-2Br` the method clearly detects heavy substituents at all three corners (0.75 to 0.82, against 0.45 to 0.51 with none) but cannot tell chlorine from bromine (the truth is second by 0.004).
+
+**The meteorite folders are figures from the paper the organisers link** (Frye-Jones et al., Planet. Sci. J. 7, 213, 2026): meteorite0, 2 and 1 are their molecules 5, 6 and 13. The structures they propose are ring systems joined by single bonds with five-membered rings and R groups, which no fused-hexagon library can contain, so our abstention was the correct output. We transcribed their proposals for molecules 6 and 13 and scored them: the result is inconclusive (every winner chose the smallest searched pixel size, at which the molecule is far smaller than the proposal, and truncated variants outscored the full structures), so we do not claim support for them.
 
 ## What did not work (and is reported anyway)
 - End-to-end network: at chance level (above).
 - Free mutation search (adding rings, N/O and COOH/OH groups): after 300 steps it reached a higher score (0.648) than the true PTCDA (0.596) with an invented 5-ring molecule, so a freely searchable space overfits the picture.
 - An independent pixel-size estimate from ring-centre spacing: it returned 0.076 to 0.083 Å/px for PTCDA (true 0.125), so it is not usable as a cross-check.
+- Scoring the published proposed structures for two meteorite molecules: inconclusive (above).
 - H2Pc reference geometry: three attempts (RDKit, xTB twice, PubChem) did not give a planar structure free of strained bonds; H2Pc is a weaker check than PTCDA.
 
 ## Limitations

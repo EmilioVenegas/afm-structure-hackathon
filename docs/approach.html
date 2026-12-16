@@ -404,7 +404,7 @@ Decision: ACCEPT skeleton if (margin &ge; 0.07 AND z &ge; 4.0); otherwise ABSTAI
     <td><b>+0.113</b> / <b>5.7</b></td>
     <td>0.787 (+0.116)</td>
     <td>0.11 &Aring;/px</td>
-    <td><span class="ok">ACCEPT skeleton</span> (passes rule; heteroatoms unresolved)</td>
+    <td><span class="ok">ACCEPT skeleton</span> (passes rule; heteroatoms tested separately in &sect;7.4)</td>
   </tr>
   <tr>
     <td><b>meteorite1</b> (15 frames, 203&times;205)</td>
@@ -456,6 +456,36 @@ Decision: ACCEPT skeleton if (margin &ge; 0.07 AND z &ge; 4.0); otherwise ABSTAI
   <img src="img/met1_top1.png" alt="meteorite1 under the final scorer: top hit poly4_0002">
   <figcaption><code>meteorite1</code> (203&times;205 frames only), top candidate <code>poly4_0002</code> (4 rings, score 0.442, margin +0.016, 0.09 &Aring;/px). The simulation overlaps part of the ring cluster, but the real molecule is a longer structure with features that a flat 4-ring PAH cannot reproduce, so the answer is to abstain.</figcaption>
 </figure>
+
+<h3>7.4 Known-answer tests on TOAT (added after identifying the sample)</h3>
+<p>After the blind run we found that <code>TOAT_exp</code> is a <b>known</b> molecule: TOAT = 1,5,9-trioxo-13-azatriangulene (C<sub>21</sub>H<sub>9</sub>NO<sub>3</sub>), used as an experimental test case by Kurki et al., <i>ACS Nano</i> 2024. Its framework is exactly the 6-ring triangle our pipeline selected blind from 1,044 candidates, with a nitrogen at the centre and three C=O bridges. <b>That makes TOAT_exp a third validation molecule, and the skeleton call was correct.</b> It also lets us ask a question the polyhex library cannot: can the method place the heteroatoms?</p>
+<p>We built 11 candidates that keep the triangular framework and vary only the chemistry (centre atom N / CH / B, bridges C=O / O / NH / CH<sub>2</sub>, plus all-carbon triangulene decoys), each in two versions: with Gasteiger partial charges and with none. Stage-2 scores on <code>TOAT_exp</code>:</p>
+<table>
+  <tr><th>Candidate</th><th>with charges</th><th>without charges</th></tr>
+  <tr><td><b>TOAT (true: N centre, 3 C=O)</b></td><td><b>0.805</b></td><td><b>0.855</b></td></tr>
+  <tr><td>N centre, 3 NH bridges</td><td>0.783</td><td>0.829</td></tr>
+  <tr><td>all-carbon triangulene (<code>poly6_0017</code>)</td><td>0.766</td><td>0.787</td></tr>
+  <tr><td>N centre, 2 C=O + 1 CH<sub>2</sub></td><td>0.756</td><td>0.774</td></tr>
+  <tr><td>N centre, 3 CH<sub>2</sub></td><td>0.698</td><td>0.661</td></tr>
+  <tr><td>N centre, 3 ring O</td><td>0.635</td><td>0.760</td></tr>
+</table>
+<p>The true molecule ranks first both ways, and the ordering is chemically sensible. <b>But the margin is only +0.021 (charged) / +0.026 (uncharged)</b>, well below the +0.07 acceptance threshold and inside the range a wrong answer reached in calibration (up to +0.067). So this is a consistency check, <i>not</i> a confident heteroatom identification: we can say the data are compatible with TOAT and prefer it over the all-carbon skeleton, nothing stronger. Adding charges did not help; it lowered every score and left the ordering nearly unchanged.</p>
+<p><b>Halogens (<code>TOAT-Cl-2Br</code>, 20 frames, 251&times;251):</b> scoring 6 halogen patterns on the same framework separates "heavy substituents at all three corners" (0.75 to 0.82) from one halogen (0.61 to 0.69) and none (0.45 to 0.51) by a wide margin. It does <b>not</b> resolve <i>which</i> halogen: the true Cl+2Br sits second behind a Cl/Br-swapped variant by 0.004 to 0.006. Chlorine and bromine differ too little in apparent size for this neutral simulation.</p>
+
+<h3>7.5 The meteorite samples are published molecules &mdash; and their structures are outside our library</h3>
+<p>The three meteorite folders are figures from the paper the organisers link (Frye-Jones et al., <i>Planet. Sci. J.</i> <b>7</b>, 213, 2026, open access). Its Figure C4 shows the same slices with the same burned-in height labels: <code>meteorite0</code> = their molecule 5, <code>meteorite2</code> = molecule 6, <code>meteorite1</code> = molecule 13. Their Figure 10 proposes structures: ring systems joined by <i>single bonds</i>, with five-membered rings, CHO/CH<sub>3</sub> groups and unresolved R groups. <b>No such molecule can exist in a fused-hexagon library</b>, so the abstention in &sect;7.3 was the correct output, not a shortfall.</p>
+<p>We transcribed the proposed structures for molecules 6 and 13 by hand (R = H), generated MMFF geometries in both face-up orientations plus a flattened copy, added fragment variants, and scored them against the same stacks. The result is <b>inconclusive and we do not claim support for the proposals</b>:</p>
+<table>
+  <tr><th>Sample</th><th>Best transcribed candidate</th><th>Full proposed structure</th><th>Best fused-ring molecule</th></tr>
+  <tr><td>meteorite2 (molecule 6)</td><td>proposal without its phenyl, 0.538</td><td>0.481 / 0.460 (two faces)</td><td>0.460</td></tr>
+  <tr><td>meteorite1 (molecule 13)</td><td>proposal without its CHO, 0.516</td><td>0.476 / 0.471</td><td>0.442</td></tr>
+</table>
+<ul>
+  <li>Every winner chose the <b>smallest searched pixel size</b> (0.07 &Aring;/px), at which the imaged molecule spans only ~10&ndash;11 &Aring; while the proposed structures are ~17 &Aring; long. The scorer is matching a <i>part</i> of the candidate, so the scale is not credible.</li>
+  <li><b>Truncated variants outscore the full proposals</b> in both cases. That is consistent with partial matching, or with wrong out-of-plane geometry for the single-bond-linked rings; our data cannot separate those explanations.</li>
+  <li>Taking the best of 19&ndash;22 variants inflates the top score, and the ~+0.07 lead over the best polyhex is exactly the level wrong answers reached in calibration.</li>
+</ul>
+<p>Doing better would need reliable per-sample pixel sizes and surface-adsorbed (not gas-phase) geometries for flexible, non-planar molecules. We stopped here rather than present a structure we cannot defend.</p>
 
 <h2 id="s8">8. What is running now &amp; next steps</h2>
 <ul>
