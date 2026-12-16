@@ -57,3 +57,6 @@
 - The first Colab VM was reclaimed while the laptop was off (~2 h, no client connected): all Colab results lost. Detached nohup/setsid processes do NOT keep the VM alive on this plan.
 - Relaunched: new T4 session `afm`; jobs run inside ONE blocking `colab exec -f afm14/cluster/colab_runner.py --timeout 0` (log afm14/runs/colab_runner.log). It writes /content/res.tgz every 10 min; a local loop downloads it every 20 min into afm14/runs/colab/. Keep the laptop on and online while it runs.
 - Laptop GPU: run_pitch.sh restarted (pitch cores + side groups, then sg_recovery group/null).
+- 17:50: `colab exec` connection drops after ~8 min ("Connection was lost") but the cell keeps running on the kernel (status shows the runner still executing; new `exec` calls queue behind it, so check with `colab ssh -s afm -- '...'` instead).
+- A100, L4 and G4 all return 503 (maybe the Colab ToS must be accepted once in a browser); only T4 allocates.
+- New split: Colab T4 = hard-mode trials 7-39 then 0 (colab_runner.py, hard only); results downloaded every 20 min to afm14/runs/colab/runs/ (log runs/colab/dl.log). Laptop RTX 4060 = run_pitch.sh -> tipfit.sh -> run_h1.sh (each waits for the previous).
