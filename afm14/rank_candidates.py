@@ -1,17 +1,24 @@
 """Rank candidate molecules for a real NC-AFM image stack by simulate-and-correlate.
 
 Stage 1 scores every candidate over tip distances, pixel scales, 10-degree rotations and mirror.
-Stage 2 refines the top candidates on a finer grid. Output: ranked JSON with scores, best
-settings and z-scores against the whole library.
+Stage 2 refines the top candidates on a finer grid. Output: ranked JSON with scores and best settings.
 
-usage: python rank_candidates.py <folder> <library glob(s) comma-separated> <out.json> [--truth NAME]
+Scorer options (CFG; `--cfg old` reproduces the first version):
+  mask_labels  fill burned-in labels (non-gray pixels of the RGB export) with the slice median
+  linear       zero-padded linear cross-correlation, shifts limited to +-MAXSHIFT px (no wrap-around);
+               rotation pads with zeros (the images are high-passed, so zero = background)
+  lock_xy      one (x, y) shift shared by all slices: score(shift) = mean_k max_j cc, then max over shift
+  sign         'abs' (|NCC| per slice pair, old) or 'global' (one contrast sign for the whole stack)
+Stage-2 z-scores are NOT reported (stage 2 uses a different slice count); z is stage-1 only.
+
+usage: python rank_candidates.py <folder> <library glob(s) comma-separated> <out.json> [--truth NAME] [--cfg old|v2]
 """
 import argparse, glob, json, os, sys, time
 import numpy as np
 import torch
 import torch.nn.functional as F
 from PIL import Image
-from scipy.ndimage import zoom
+from scipy.ndimage import zoom, binary_dilation
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 GA = os.path.join(HERE, '..', 'Graph-AFM')
@@ -25,10 +32,29 @@ from abs_test import highpass, smooth  # noqa: E402
 DEV = 'cuda'
 SIZE = 192
 PX0 = 0.125
+NP = 320            # FFT size for linear correlation (>= SIZE + 2*MAXSHIFT)
+MAXSHIFT = 64       # px (8 A)
+CFGS = {
+    'old': dict(mask_labels=False, linear=False, lock_xy=False, sign='abs'),
+    'v2': dict(mask_labels=True, linear=True, lock_xy=True, sign='global'),
+}
+CFG = dict(CFGS['old'])
 
 
 def load_folder(folder):
-    ims = [np.array(Image.open(f).convert('L'), dtype=np.float32) for f in rd.natural_files(os.path.join(rd.DATA, folder))]
+    ims = []
+    for f in rd.natural_files(os.path.join(rd.DATA, folder)):
+        if CFG.get('frame_size') and Image.open(f).size != CFG['frame_size']:
+            continue                                                                  # keep one scan window (one pixel size) only
+        rgb = np.array(Image.open(f).convert('RGB')).astype(np.float32)
+        g = rgb.mean(-1)
+        if CFG['mask_labels']:
+            lab = (rgb[..., 0] != rgb[..., 1]) | (rgb[..., 1] != rgb[..., 2])      # coloured text over a gray image
+            if lab.any():
+                g[binary_dilation(lab, iterations=3)] = np.median(g[~lab])
+        else:
+            g = np.array(Image.open(f).convert('L'), dtype=np.float32)
+        ims.append(g)
     Hm, Wm = max(i.shape[0] for i in ims), max(i.shape[1] for i in ims)
     out = []
     for im in ims:
@@ -58,6 +84,14 @@ def real_feats(stack, px, m):
     return highpass(smooth(x))
 
 
+def real_fft(feats):
+    """FFT of the real features, zero-padded to NP x NP when linear correlation is on."""
+    if CFG['linear']:
+        p = (NP - SIZE) // 2
+        feats = F.pad(feats, (p, NP - SIZE - p, p, NP - SIZE - p))
+    return torch.fft.rfft2(feats)
+
+
 def rotations(x, angles_deg):
     a = torch.deg2rad(torch.tensor(angles_deg, dtype=torch.float32, device=x.device))
     c, s = torch.cos(a), torch.sin(a)
@@ -65,22 +99,49 @@ def rotations(x, angles_deg):
     A, n = len(a), x.shape[0]
     grid = F.affine_grid(theta[:, None].expand(-1, n, -1, -1).reshape(A * n, 2, 3), (A * n, 1, SIZE, SIZE), align_corners=False)
     xr = x[None].expand(A, -1, -1, -1).reshape(A * n, 1, SIZE, SIZE)
-    return F.grid_sample(xr, grid, align_corners=False, padding_mode='border').reshape(A, n, SIZE, SIZE)
+    pad = 'zeros' if CFG['linear'] else 'border'
+    return F.grid_sample(xr, grid, align_corners=False, padding_mode=pad).reshape(A, n, SIZE, SIZE)
+
+
+def _shift_window(cc):
+    """Keep only shifts within +-MAXSHIFT (circular indices) of a (..., NP, NP) correlation volume."""
+    idx = torch.cat([torch.arange(0, MAXSHIFT + 1), torch.arange(NP - MAXSHIFT, NP)]).to(cc.device)
+    return cc[..., idx, :][..., idx]
 
 
 @torch.no_grad()
-def correlate(sim_f, real_fft, angles, mirror_flags):
+def correlate(sim_f, rfft, angles, mirror_flags):
+    """Score per (mirror, angle). sim_f: (10,H,W); rfft: from real_fft()."""
     out = []
-    CH = 24  # angle chunk: keeps the (A, m, 10, H, W) correlation volume within GPU memory
+    CH = 12 if CFG['linear'] else 24
     for mir in mirror_flags:
         s = sim_f.flip(-1) if mir else sim_f
         parts = []
         for i0 in range(0, len(angles), CH):
-            Fs = torch.fft.rfft2(rotations(s, angles[i0:i0 + CH]))
-            cc = torch.fft.irfft2(real_fft[None, :, None] * Fs[:, None].conj(), s=(SIZE, SIZE))
-            parts.append((cc.abs().flatten(3).amax(-1) / (SIZE * SIZE)).amax(2).mean(1))
+            R = rotations(s, angles[i0:i0 + CH])                                         # (A,10,H,W)
+            if CFG['linear']:
+                p = (NP - SIZE) // 2
+                R = F.pad(R, (p, NP - SIZE - p, p, NP - SIZE - p))
+            Fs = torch.fft.rfft2(R)
+            cc = torch.fft.irfft2(rfft[None, :, None] * Fs[:, None].conj(), s=(NP if CFG['linear'] else SIZE,) * 2) / (SIZE * SIZE)
+            if CFG['linear']:
+                cc = _shift_window(cc)                                                    # (A,m,10,2M+1,2M+1)
+            if CFG['sign'] == 'abs':
+                a_ = cc.abs()
+                if CFG['lock_xy']:
+                    v = a_.amax(2).mean(1).flatten(1).amax(-1)                             # best sim slice per real slice at each shared shift
+                else:
+                    v = a_.flatten(3).amax(-1).amax(2).mean(1)                              # old: per-pair shift and slice
+            else:
+                pos, neg = cc.amax(2), (-cc).amax(2)                                       # (A,m,y,x): best sim slice per real slice and shift
+                if CFG['lock_xy']:
+                    v = torch.maximum(pos.mean(1), neg.mean(1)).flatten(1).amax(-1)         # one sign, one shift for the whole stack
+                else:
+                    v = torch.maximum(pos.flatten(2).amax(-1).mean(1), neg.flatten(2).amax(-1).mean(1))
+            parts.append(v)
         out.append(torch.cat(parts))
     return torch.stack(out)
+
 
 def simulate(af, path, d):
     gen = InverseAFMtrainer(af, [], [path], batch_size=1, distAbove=d, iZPPs=[8], Qs=[[-10, 20, -10, 0]], QZs=[[0.1, 0, -0.1, 0]])
@@ -95,7 +156,21 @@ def main():
     ap.add_argument('--scales', default='0.095,0.11,0.125,0.14,0.155')
     ap.add_argument('--refine', type=int, default=40)
     ap.add_argument('--limit', type=int, default=0)
+    ap.add_argument('--cfg', default='old', choices=list(CFGS))
+    ap.add_argument('--sign', default=None, choices=['abs', 'global'])
+    ap.add_argument('--lock', default=None, choices=['0', '1'])
+    ap.add_argument('--linear', default=None, choices=['0', '1'])
+    ap.add_argument('--mask', default=None, choices=['0', '1'])
+    ap.add_argument('--list', default=None, help='text file with candidate basenames to use (subset)')
+    ap.add_argument('--size', default=None, help="keep only frames of this size, e.g. 270x270 (one scan window = one pixel size)")
     a = ap.parse_args()
+    CFG.update(CFGS[a.cfg])
+    if a.size: CFG['frame_size'] = tuple(int(v) for v in a.size.split('x'))
+    if a.sign: CFG['sign'] = a.sign
+    if a.lock: CFG['lock_xy'] = a.lock == '1'
+    if a.linear: CFG['linear'] = a.linear == '1'
+    if a.mask: CFG['mask_labels'] = a.mask == '1'
+    print('config', CFG, flush=True)
     env = oclu.OCLEnvironment(i_platform=0); FFcl.init(env); oclr.init(env)
     af = AFMulator(pixPerAngstrome=20, lvec=np.array([[0, 0, 0], [24, 0, 0], [0, 24, 0], [0, 0, 6.]]),
                    scan_dim=(SIZE, SIZE, 20), scan_window=((2, 2, 6), (26, 26, 8)), amplitude=1.0, df_steps=10, initFF=True)
@@ -104,13 +179,16 @@ def main():
     paths = []
     for pat in a.libs.split(','):
         paths += sorted(glob.glob(pat))
+    if a.list:
+        keep = set(open(a.list).read().split())
+        paths = [p for p in paths if os.path.basename(p) in keep]
     if a.limit:
         paths = paths[:a.limit]
     scales = [float(s) for s in a.scales.split(',')]
     print(f'{len(paths)} candidates, scales {scales}', flush=True)
 
     def run_stage(paths_, dists, scales_, angles, mirrors, m):
-        feats = {px: torch.fft.rfft2(real_feats(stack, px, m)) for px in scales_}
+        feats = {px: real_fft(real_feats(stack, px, m)) for px in scales_}
         res = {}
         t0 = time.time()
         for k, p in enumerate(paths_):
@@ -133,21 +211,22 @@ def main():
     mu, sd = scores.mean(), scores.std()
     order = sorted(s1, key=lambda p: -s1[p][0])
     top = order[:a.refine]
-    # keep the truth in the refinement set so its refined rank is always reported
     if a.truth:
         t = [p for p in paths if os.path.basename(p).startswith(a.truth)]
         top = list(dict.fromkeys(top + t))
     s2 = run_stage(top, (4.8, 5.0, 5.2, 5.4, 5.6), scales, np.arange(0, 360, 3.0), [False, True], 8)
-    final = sorted(((os.path.basename(p), *s2[p], (s2[p][0] - mu) / sd, os.path.basename(p) in [os.path.basename(q) for q in order[:a.refine]]) for p in top),
-                   key=lambda r: -r[1])
-    print('\nTOP 10 (name, score, dist, px, angle, mirror, z-vs-library)')
+    in_top = {os.path.basename(q) for q in order[:a.refine]}
+    # row: name, score(stage 2), dist, px, angle, mirror, z (STAGE 1 score of this candidate vs stage-1 library), in natural top-N
+    final = sorted(((os.path.basename(p), *s2[p], (s1[p][0] - mu) / sd, os.path.basename(p) in in_top) for p in top), key=lambda r: -r[1])
+    print('\nTOP 10 (name, stage-2 score, dist, px, angle, mirror, stage-1 z)')
     for r in final[:10]:
-        print(f'  {r[0]:22s} {r[1]:.4f} d={r[2]} px={r[3]} ang={r[4]:.0f} mir={r[5]} z={r[6]:.1f}')
-    json.dump(dict(final=final, stage1={os.path.basename(p): v for p, v in s1.items()}, mu=mu, sd=sd), open(a.out, 'w'))
+        print(f'  {r[0]:22s} {r[1]:.4f} d={r[2]} px={r[3]} ang={r[4]:.0f} mir={r[5]} z1={r[6]:.1f}')
+    json.dump(dict(final=final, stage1={os.path.basename(p): v for p, v in s1.items()}, mu=mu, sd=sd, cfg=CFG), open(a.out, 'w'))
     if a.truth:
         names = [r[0] for r in final]
         t = [n for n in names if n.startswith(a.truth)]
-        print('TRUTH', a.truth, 'stage2 rank', names.index(t[0]) + 1 if t else None, 'of', len(names))
+        s1o = [os.path.basename(p) for p in order]
+        print('TRUTH', a.truth, 'stage-1 rank', (s1o.index(t[0]) + 1) if t else None, 'of', len(s1o), '| stage-2 rank', names.index(t[0]) + 1 if t else None, 'of', len(names))
 
 
 if __name__ == '__main__':

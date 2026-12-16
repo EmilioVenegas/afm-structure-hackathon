@@ -106,14 +106,16 @@
 </table>
 <p>Note: the searched runs used only the first 150 and 300 files of the list (2 reference molecules plus 148 or 298 ring-fused ones, up to 7 or 8 rings), not all 1,101. The true molecule was not forced into the refinement pass; it was already first in pass 1.</p>
 
-<h3>The unknown samples (full list: 1,101 entries, 1,044 distinct molecules)</h3>
+<h3>The unknown samples (final scorer; full list: 1,101 entries, 1,044 distinct molecules)</h3>
+<p>These runs use the corrected scorer (burned-in labels masked, zero-padded linear correlation, no wrap-around), one scan size per run, and a pixel-size search of 0.07 to 0.20 &Aring;/px.</p>
 <table>
-<tr><th>Sample</th><th>Top candidate</th><th>Score / z (next best distinct molecule)</th><th>Pixel size chosen</th><th>Verdict</th></tr>
-<tr><td>TOAT_exp</td><td>6-ring triangular cluster</td><td>0.777 / 6.1 (0.662)</td><td>0.11</td><td><span class="warn">outline fits</span>: clear margin, the triangle and its ring centres line up (figure below); no independent check yet</td></tr>
-<tr><td>meteorite1</td><td>4-ring molecule</td><td>0.421 / 5.2 (0.400)</td><td>0.095 (edge of the searched range)</td><td><span class="bad">not trusted</span>: matches the outline only</td></tr>
-<tr><td>meteorite2</td><td>8-ring molecule</td><td>0.485 / 3.6 (0.482)</td><td>0.095 (edge of the range)</td><td><span class="bad">not trusted</span>: matches a streak artifact</td></tr>
-<tr><td>meteorite0</td><td>8-ring molecule</td><td>0.372 / 4.5 (0.369)</td><td>0.155 (the other edge)</td><td><span class="bad">not trusted</span>: scores within 0.003 of the runner-up, scale at the range edge</td></tr>
+<tr><th>Sample</th><th>Top candidate</th><th>Score (next distinct)</th><th>Margin</th><th>Pixel size chosen</th><th>Verdict</th></tr>
+<tr><td>TOAT_exp (10 frames)</td><td>6-ring triangular cluster</td><td>0.787 (0.671)</td><td>+0.117</td><td>0.11</td><td><span class="warn">outline fits</span>: margin like a true-molecule case</td></tr>
+<tr><td>meteorite1 (15 frames, 203&times;205)</td><td>4-ring molecule</td><td>0.442 (0.426)</td><td>+0.016</td><td>0.09</td><td><span class="bad">not trusted</span>: small margin, small molecule for a long ladder</td></tr>
+<tr><td>meteorite2 (17 frames)</td><td>3-ring molecule</td><td>0.460 (0.453)</td><td>+0.007</td><td>0.07 (edge of the range)</td><td><span class="bad">not trusted</span>: margin near zero, scale at the range edge</td></tr>
+<tr><td>meteorite0</td><td colspan="4">not rerun: its frames come in five different sizes with at most two of any size, so no consistent stack exists</td><td><span class="bad">no result</span></td></tr>
 </table>
+<p>Margins on the known molecules were +0.06 to +0.13 when the true molecule was in the list and 0.001 to 0.010 when it was removed, so TOAT_exp falls in the first regime and both meteorite samples in the second. With only a few held-out cases this is a working rule, not a calibrated threshold. The earlier scorer's meteorite results (8-ring top hits, scale at the range edges) did not hold up once labels were masked and the wrap-around removed.</p>
 <p>"TOAT_exp" is the only unknown sample where the top candidate stands clearly apart: 0.777, against 0.662 for the next distinct molecule. Scores are only comparable within one sample, since each image has its own contrast and noise, so this cannot be compared with the 0.60 of the PTCDA test. The 6-ring triangular candidate reproduces the triangular outline and the placement of the ring centres in the picture. We have not checked it against the real TOAT structure, and the sibling folder <code>TOAT-Cl-2Br</code> (which has Cl and Br atoms our list cannot represent) has not been run.</p>
 <p><b>Duplicates and ties.</b> Some candidates tied exactly in the rankings (for example 0.6336 for two different entries, same pose). The cause is the duplicate entries described in section 5, not a cut-off simulation window. The z-scores and "next best" values in the table count each distinct molecule once. This moved the TOAT_exp z-score from 5.7 to 6.1 and left the meteorite ones unchanged. The z-score measures distance from the average candidate, not the probability of being right, so it is a rough guide only.</p>
 <p><b>Edge effect.</b> The correlation slides one image over the other with wrap-around at the borders, so a pattern can partly match across an edge. This affects every run, and is clearest in the meteorite2 figure below. We have not measured how much it changes scores elsewhere.</p>
@@ -124,6 +126,18 @@
   <li>For meteorite1 the candidate reproduces the bean-shaped outline, but the real interior shows wavy features that are not a pattern of hexagonal rings. These samples are long ladders that may need more than 8 rings or different ring types, which the list cannot represent.</li>
   <li><b>Do not read any meteorite entry as an identified structure.</b></li>
 </ul>
+
+<h3>Which scorer changes mattered (ablation)</h3>
+<p>Same 252 candidates (250 random distinct polyhexes, mostly 8-ring, plus both references); PTCDA with its charges removed; H2Pc restricted to its 136&times;139 frames, because the H2Pc folder mixes scan windows, orientations and pixel sizes. Margin = true molecule's score minus the best wrong molecule's (first pass).</p>
+<table>
+<tr><th>Scorer</th><th>PTCDA margin</th><th>H2Pc margin</th></tr>
+<tr><td>A: first version</td><td>+0.058</td><td>+0.130</td></tr>
+<tr><td>B: + label masking</td><td>+0.058</td><td>+0.125</td></tr>
+<tr><td>C: + zero-padded linear correlation</td><td>+0.057</td><td>+0.125</td></tr>
+<tr><td>D: + one shared shift for all slices</td><td>+0.070</td><td>+0.116</td></tr>
+<tr><td>E: + one global contrast sign</td><td>+0.070</td><td>+0.116</td></tr>
+</table>
+<p>The true molecule ranks first in all ten runs. Masking, linear correlation and the global sign change little here; the shared shift helps PTCDA and hurts H2Pc, so it is not a clear win. Config C is the default for the unknown samples because it removes artifacts (labels, wrap-around) without adding a modelling assumption. The H2Pc margin was +0.069 when all frame sizes were mixed, which is why the unknown samples are now run one scan size at a time.</p>
 
 <h3>How a wrong answer looks (truth held out)</h3>
 <p>The key risk is a molecule that is not on the list still getting a confident-looking top hit. To see what that looks like, I removed the true molecule from two of the earlier runs and read off the best remaining candidate (first-pass scores, distinct molecules only):</p>

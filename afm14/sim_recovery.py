@@ -38,13 +38,14 @@ def main():
     lib = sorted(glob.glob(os.path.join(HERE, 'library', 'polyhex', 'poly[5-8]_*.xyz')))
     simname = '_sim_loo' if leave_out else '_sim'
     simroot = os.path.join(HERE, '..', 'hrafm', simname); shutil.rmtree(simroot, ignore_errors=True)
-    results = []
+    # ---- phase 1: generate every trial stack with the simulator, then release the OpenCL context ----
+    trials = []
     for t in range(n_trials):
         truth = random.choice(lib)
         twins = {n for n, c in canon.items() if c == canon[os.path.basename(truth)]}
         pool = [p for p in lib if os.path.basename(p) not in twins]
         others = random.sample(pool, lib_size - (0 if leave_out else 1))
-        d = random.uniform(4.9, 5.5); px = random.choice([0.11, 0.125, 0.14]); ang = random.uniform(0, 360); mir = random.random() < 0.5
+        d = random.uniform(4.9, 5.5); px = random.uniform(0.10, 0.15); ang = random.uniform(0, 360); mir = random.random() < 0.5
         gen = InverseAFMtrainer(af, [], [truth], batch_size=1, distAbove=d, iZPPs=[8], Qs=[[-10, 20, -10, 0]], QZs=[[0.1, 0, -0.1, 0]])
         X, _, _ = next(iter(gen)); x = X[0][0].copy()               # (192,192,10)
         if mir:
@@ -62,9 +63,17 @@ def main():
         libdir = os.path.join(simroot, f'lib{t:02d}'); os.makedirs(libdir)
         for p in ([] if leave_out else [truth]) + others:
             os.symlink(os.path.abspath(p), os.path.join(libdir, os.path.basename(p)))
-        out = os.path.join(HERE, 'runs', f'{tag}_{t:02d}.json')
+        trials.append(dict(t=t, truth=truth, px=px, d=d, libdir=libdir, out=os.path.join(HERE, 'runs', f'{tag}_{t:02d}.json')))
+    del gen, af, env
+    import gc; gc.collect()                                          # free the simulator's GPU memory before the scorer subprocesses start
+    flags = os.environ.get('RANK_FLAGS', '--cfg v2').split()
+
+    # ---- phase 2: score each trial in a subprocess ----
+    results = []
+    for tr in trials:
+        t, truth, px, d, libdir, out = tr['t'], tr['truth'], tr['px'], tr['d'], tr['libdir'], tr['out']
         cmd = [sys.executable, os.path.join(HERE, 'rank_candidates.py'), f'{simname}/sim{t:02d}', os.path.join(libdir, '*.xyz'), out,
-               '--truth', os.path.basename(truth)[:-4], '--refine', '20']
+               '--truth', os.path.basename(truth)[:-4], '--refine', '20'] + flags
         subprocess.run(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         J = json.load(open(out)); r = J['final']
         names = [row[0] for row in r]
@@ -76,16 +85,18 @@ def main():
             if c not in seen_c:
                 seen_c.add(c); s1[k] = v
         sc = np.array([v[0] for v in s1.values()]); order = sorted(s1, key=lambda k: -s1[k][0])
+        tn = os.path.basename(truth)
+        rank1 = (order.index(tn) + 1) if (not leave_out and tn in order) else None   # headline: stage-1 rank among distinct molecules, truth NOT forced in
         margin1 = s1[order[0]][0] - s1[order[1]][0]; z1 = (s1[order[0]][0] - sc.mean()) / sc.std()
-        results.append(dict(trial=t, truth=os.path.basename(truth), rank=rank, true_px=px, true_d=d, best_px=top[3], top=top[0],
-                            top_score=top[1], second_score=r[1][1], z=top[6], stage1_top=s1[order[0]][0], stage1_margin=margin1, stage1_z=z1, leave_out=leave_out))
+        results.append(dict(trial=t, rank_stage1=rank1, truth=os.path.basename(truth), rank=rank, true_px=px, true_d=d, best_px=top[3], top=top[0],
+                            top_score=top[1], second_score=r[1][1], stage1_top=s1[order[0]][0], stage1_margin=margin1, stage1_z=z1, leave_out=leave_out, flags=' '.join(flags)))
         print(results[-1], flush=True)
         json.dump(results, open(os.path.join(HERE, 'runs', f'{tag}_summary.json'), 'w'))
     if leave_out:
         print('leave-out: wrong-answer stage-1 margin', [round(r['stage1_margin'], 3) for r in results], 'z', [round(r['stage1_z'], 1) for r in results])
     else:
-        ranks = [r['rank'] for r in results if r['rank']]
-        print(f'top-1 {sum(r == 1 for r in ranks)}/{len(results)}  top-3 {sum(r <= 3 for r in ranks)}/{len(results)}')
+        r1 = [r['rank_stage1'] for r in results if r['rank_stage1']]
+        print(f'HEADLINE (stage-1 rank, truth not forced): top-1 {sum(r == 1 for r in r1)}/{len(results)}  top-3 {sum(r <= 3 for r in r1)}/{len(results)}')
 
 
 if __name__ == '__main__':
