@@ -115,7 +115,7 @@
 <tr><td>meteorite2 (17 frames)</td><td>3-ring molecule</td><td>0.460 (0.453)</td><td>+0.007</td><td>0.07 (edge of the range)</td><td><span class="bad">not trusted</span>: margin near zero, scale at the range edge</td></tr>
 <tr><td>meteorite0</td><td colspan="4">not rerun: its frames come in five different sizes with at most two of any size, so no consistent stack exists</td><td><span class="bad">no result</span></td></tr>
 </table>
-<p>Margins on the known molecules were +0.06 to +0.13 when the true molecule was in the list and 0.001 to 0.010 when it was removed, so TOAT_exp falls in the first regime and both meteorite samples in the second. With only a few held-out cases this is a working rule, not a calibrated threshold. The earlier scorer's meteorite results (8-ring top hits, scale at the range edges) did not hold up once labels were masked and the wrap-around removed.</p>
+<p>Whether a margin like these means "the molecule is on the list" is judged from the calibration below (simulated stacks with the true molecule present or removed), not from the two real molecules alone.</p>
 <p>"TOAT_exp" is the only unknown sample where the top candidate stands clearly apart: 0.777, against 0.662 for the next distinct molecule. Scores are only comparable within one sample, since each image has its own contrast and noise, so this cannot be compared with the 0.60 of the PTCDA test. The 6-ring triangular candidate reproduces the triangular outline and the placement of the ring centres in the picture. We have not checked it against the real TOAT structure, and the sibling folder <code>TOAT-Cl-2Br</code> (which has Cl and Br atoms our list cannot represent) has not been run.</p>
 <p><b>Duplicates and ties.</b> Some candidates tied exactly in the rankings (for example 0.6336 for two different entries, same pose). The cause is the duplicate entries described in section 5, not a cut-off simulation window. The z-scores and "next best" values in the table count each distinct molecule once. This moved the TOAT_exp z-score from 5.7 to 6.1 and left the meteorite ones unchanged. The z-score measures distance from the average candidate, not the probability of being right, so it is a rough guide only.</p>
 <p><b>Edge effect.</b> The correlation slides one image over the other with wrap-around at the borders, so a pattern can partly match across an edge. This affects every run, and is clearest in the meteorite2 figure below. We have not measured how much it changes scores elsewhere.</p>
@@ -139,6 +139,17 @@
 </table>
 <p>The true molecule ranks first in all ten runs. Masking, linear correlation and the global sign change little here; the shared shift helps PTCDA and hurts H2Pc, so it is not a clear win. Config C is the default for the unknown samples because it removes artifacts (labels, wrap-around) without adding a modelling assumption. The H2Pc margin was +0.069 when all frame sizes were mixed, which is why the unknown samples are now run one scan size at a time.</p>
 
+<h3>Calibration on simulated stacks (12 + 12 trials, final scorer)</h3>
+<p>Each trial simulates a library molecule with scan artifacts, a random rotation and mirror, and a random pixel size (0.10 to 0.15 &Aring;/px), then ranks a 250-molecule library. <b>Truth present:</b> the true molecule is ranked first in the first pass in <b>12 of 12</b> trials, without being forced into the refinement, and the pixel size is found within one grid step (errors 0.002 to 0.010). <b>Truth removed</b> (it and its duplicate twins), the best wrong molecule looks like this:</p>
+<table>
+<tr><th></th><th>Margin over the next molecule</th><th>z-score</th></tr>
+<tr><td>Truth present (12 trials)</td><td>0.045 to 0.179 (median 0.12)</td><td>3.5 to 5.6</td></tr>
+<tr><td>Truth removed, wrong top hit (12 trials)</td><td>0.001 to 0.067 (median 0.012)</td><td>2.7 to 3.8</td></tr>
+</table>
+<p>The ranges overlap: a wrong answer can reach a margin of 0.067, and a right one can sit as low as 0.045 or z 3.5. A conservative rule, <b>accept only if margin &ge; 0.07 and z &ge; 4</b>, accepted 8 of the 12 true molecules and 0 of the 12 wrong answers in these trials. It would also have rejected the real PTCDA test (margin +0.058). With 12 trials per group, an estimate of 0 false accepts means only that the false-accept rate is probably below about 20 to 25 percent.</p>
+<p><b>Limits.</b> This is easier than reality: the stacks come from the same simulator as the candidates, and the true molecule is always a library member. The library holds 250 molecules here against 1,044 for the real runs, which shifts z-scores slightly, so the margin is the more portable number.</p>
+<p><b>Applied to the unknown samples:</b> TOAT_exp (margin +0.117, first-pass z 5.4) passes the rule. meteorite1 (+0.016) and meteorite2 (+0.007) do not, so the answer for both is "not identified; probably not on the list".</p>
+
 <h3>How a wrong answer looks (truth held out)</h3>
 <p>The key risk is a molecule that is not on the list still getting a confident-looking top hit. To see what that looks like, I removed the true molecule from two of the earlier runs and read off the best remaining candidate (first-pass scores, distinct molecules only):</p>
 <table>
@@ -154,7 +165,7 @@
 
 <h2>8. What is still missing</h2>
 <ul>
-  <li><b>A recovery test with known answers and realistic damage.</b> Take molecules from the list, simulate their stacks, add blur, noise and shading, resize and rotate them, and measure how often the true one is ranked first or in the top three. The script exists (<code>sim_recovery.py</code>); only 2 of 12 trials finished (both ranked the true molecule first, with the right pixel size). Its result decides how much the z-score can be trusted.</li>
+  <li><b>A harder recovery test.</b> The simulated trials above use the same simulator for the stacks and the candidates. A test with perturbed physics (different tip stiffness, tilted or charged molecules) and molecules outside the library has not been run.</li>
   <li><b>A wider pixel-size range and a larger list</b>: more rings, side groups (acid, hydroxyl, methyl), ring nitrogens.</li>
   <li><b>Cross-checking</b> the meteorite candidates against the chemical formulas the paper measured by mass spectrometry, which would rule many candidates out.</li>
   <li>The video, the 1 to 2 page summary and the Miro team card.</li>
