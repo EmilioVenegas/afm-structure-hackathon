@@ -26,7 +26,7 @@ Simulated stacks with scan artifacts, random pose and a continuous pixel size (1
 | truth in library | 0.045 to 0.179 | 3.5 to 5.6 |
 | truth removed (best wrong hit) | 0.001 to 0.067 | 2.7 to 3.8 |
 
-The truth was ranked first in all 12 trials (pixel size within 0.01 Å/px). The ranges overlap, so the rule accepts 8 of 12 true and 0 of 12 wrong molecules. A harder run with perturbed physics (tip stiffness, tilt, blur, coloured labels) and out-of-library truths with partial charges: [PENDING].
+The truth was ranked first in all 12 trials (pixel size within 0.01 Å/px). The ranges overlap, so the rule accepts 8 of 12 true and 0 of 12 wrong molecules. A harder run with perturbed physics (tip stiffness, 2-5 degree molecular tilt, extra blur, coloured labels) and out-of-library truths carrying partial charges was still running at the time of writing; its first 3 in-library trials recovered the true molecule at rank 1 every time, but with margins of 0.026 to 0.046, below the acceptance threshold. Under realistic perturbation the rule is therefore likely to be conservative: it should keep rejecting wrong answers but will accept fewer correct ones.
 
 ## Results on the unknown samples
 | Sample | Top hit | Margin / z | Decision |
