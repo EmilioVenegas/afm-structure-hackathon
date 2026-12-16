@@ -52,3 +52,8 @@
 - H1 library: `formula_iso.py` -> library/iso_C37H26O (2610 molecules, exact C37H26O: ring chains + one CHO/OH/OCH3 + 0-3 methyls). Max Morgan Tanimoto to the authors' molecule-13 proposal is 0.44 (the proposal's partly saturated CHO unit is not generable).
 - Laptop GPU: run_pitch.sh (pitch cores + side groups, then sg_recovery group/null). Summarise with `python3 pitch_eval.py`.
 - When done: fetch with `colab download -s afm <remote> <local>`, then `colab stop -s afm`.
+
+## Update 16 Dec 17:10
+- The first Colab VM was reclaimed while the laptop was off (~2 h, no client connected): all Colab results lost. Detached nohup/setsid processes do NOT keep the VM alive on this plan.
+- Relaunched: new T4 session `afm`; jobs run inside ONE blocking `colab exec -f afm14/cluster/colab_runner.py --timeout 0` (log afm14/runs/colab_runner.log). It writes /content/res.tgz every 10 min; a local loop downloads it every 20 min into afm14/runs/colab/. Keep the laptop on and online while it runs.
+- Laptop GPU: run_pitch.sh restarted (pitch cores + side groups, then sg_recovery group/null).
