@@ -29,7 +29,7 @@ from pyProbeParticle.AFMulatorOCL_Simple import AFMulator  # noqa: E402
 from pyProbeParticle.GeneratorOCL_Simple2 import InverseAFMtrainer  # noqa: E402
 from finetune import augment  # noqa: E402
 
-RDKIT_PY = os.path.expanduser('~/.conda/envs/omtra/bin/python')
+RDKIT_PY = os.environ.get('RDKIT_PY', os.path.expanduser('~/.conda/envs/omtra/bin/python'))
 
 
 def variant_key(name):
