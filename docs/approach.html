@@ -11,17 +11,31 @@
     --soft:#f1f5f9;
   }
   @media (prefers-color-scheme: dark) {
-    :root {
+    :root:not([data-theme="light"]) {
       --fg:#e6e9ef; --muted:#9aa5b8; --bg:#12151b; --card:#1a1f28;
       --line:#2c3441; --acc:#7aa2ff; --ok:#4ade80; --warn:#fbbf24; --bad:#f87171;
       --soft:#202736;
     }
   }
-  body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.62 system-ui,-apple-system,Segoe UI,Roboto,sans-serif; }
+  :root[data-theme="dark"] {
+    --fg:#e6e9ef; --muted:#9aa5b8; --bg:#12151b; --card:#1a1f28;
+    --line:#2c3441; --acc:#7aa2ff; --ok:#4ade80; --warn:#fbbf24; --bad:#f87171;
+    --soft:#202736;
+  }
+  body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.62 system-ui,-apple-system,Segoe UI,Roboto,sans-serif; transition:background 0.18s ease, color 0.18s ease; }
   main { max-width:940px; margin:0 auto; padding:32px 20px 80px; }
+  .topbar { display:flex; align-items:flex-start; justify-content:space-between; gap:16px; flex-wrap:wrap; }
+  .theme-btn {
+    display:inline-flex; align-items:center; gap:7px;
+    background:var(--card); color:var(--fg); border:1px solid var(--line);
+    border-radius:999px; padding:6px 13px; font:500 13px/1 system-ui,sans-serif;
+    cursor:pointer; white-space:nowrap; margin-top:4px;
+    transition:border-color 0.15s ease, background 0.15s ease;
+  }
+  .theme-btn:hover { border-color:var(--acc); background:var(--soft); }
   h1 { font-size:29px; margin:0 0 6px; letter-spacing:-0.01em; }
-  h2 { font-size:21px; margin:46px 0 10px; padding-bottom:6px; border-bottom:1px solid var(--line); }
-  h3 { font-size:16.5px; margin:22px 0 6px; }
+  h2 { font-size:21px; margin:46px 0 10px; padding-bottom:6px; border-bottom:1px solid var(--line); scroll-margin-top:16px; }
+  h3 { font-size:16.5px; margin:22px 0 6px; scroll-margin-top:16px; }
   .sub { color:var(--muted); margin:0 0 18px; font-size:14.5px; }
   .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:16px 20px; margin:14px 0; }
   .tldr { border-left:4px solid var(--acc); }
@@ -65,19 +79,35 @@
   ul { margin:6px 0 6px 20px; padding:0; }
   li { margin:4px 0; }
 </style>
+<script>
+  (function() {
+    var saved = localStorage.getItem('afm14-theme');
+    if (saved === 'light' || saved === 'dark') {
+      document.documentElement.setAttribute('data-theme', saved);
+    }
+  })();
+</script>
 </head>
 <body>
 <main>
-<h1>Reading molecules from AFM images</h1>
-<p class="sub">Hackathon Challenge 1.4 &middot; Updated 16 Dec 2026 &middot; No microscopy background assumed.</p>
+<div class="topbar">
+  <div>
+    <h1>Reading molecules from AFM images</h1>
+    <p class="sub">Hackathon Challenge 1.4 &middot; Updated 16 Dec 2026 &middot; No microscopy background assumed.</p>
+  </div>
+  <button type="button" class="theme-btn" id="theme-toggle" aria-label="Toggle light or dark mode">
+    <span id="theme-icon" aria-hidden="true"></span>
+    <span id="theme-label">Toggle theme</span>
+  </button>
+</div>
 
 <div class="card tldr">
 <b>In four lines</b>
 <ul>
   <li><b>Input:</b> a stack of grey-scale non-contact AFM images of a single flat molecule at different tip heights, exported as PNG/JPEG with <i>no</i> pixel size, <i>no</i> tip-height spacing, burned-in coloured labels, and sometimes mixed scan windows.</li>
   <li><b>Why not a neural network?</b> Both a pretrained Graph-AFM network and our fine-tuned version failed to beat a random-dot chance baseline on real PTCDA (Section 6).</li>
-  <li><b>Our solution (analysis-by-synthesis):</b> take a deduplicated library of 1,044 planar ring-fused molecules, simulate each one with a physics simulator (<b>PPAFM</b>), clean both real and simulated stacks identically, and rank candidates by zero-padded linear correlation across scale, height, angle, mirror, and translation (Sections 3&ndash;4).</li>
-  <li><b>Calibrated verdicts:</b> on known molecules (uncharged PTCDA; single-window H2Pc) the true structure ranks <b>1st of 252</b>; on 12+12 simulated calibration trials we get <b>12/12 recovery</b> and a conservative acceptance rule (<code>margin &ge; 0.07</code> and <code>z &ge; 4</code>). On the unknown samples, <code>TOAT_exp</code> passes (6-ring triangle; later identified as TOAT, whose framework matches) and the meteorite samples are rejected, including at their true pixel size from the raw files (Section 7).</li>
+  <li><b>Our solution (analysis-by-synthesis):</b> take a deduplicated library of 1,044 planar ring-fused molecules (expanded to 1,655 distinct molecules with 600 single-bond biaryl chains for the raw-stack meteorite test), simulate each with a physics simulator (<b>PPAFM</b>), clean both real and simulated stacks identically, and rank candidates by zero-padded linear correlation across scale, height, angle, mirror, and translation (Sections 3&ndash;4).</li>
+  <li><b>Calibrated verdicts:</b> on known molecules (uncharged PTCDA; single-window H2Pc) the true structure ranks <b>1st of 252</b>; on 12+12 simulated calibration trials we get <b>12/12 recovery</b> and a conservative acceptance rule (<code>margin &ge; 0.07</code> and <code>z &ge; 4</code>). On the unknowns, <code>TOAT_exp</code> passes blind for its 6-ring triangular skeleton (later confirmed as TOAT, with targeted chemistry tests in &sect;7.4), while the meteorite samples cleanly abstain &mdash; even at their exact NetCDF pixel size on label-free raw arrays (&sect;7.6).</li>
 </ul>
 </div>
 
@@ -88,7 +118,9 @@
   <a href="#s4">4. Architecture &amp; cost</a>
   <a href="#s5">5. Library &amp; why free search failed</a>
   <a href="#s6">6. Why neural nets failed</a>
-  <a href="#s7">7. Validation, calibration &amp; unknowns</a>
+  <a href="#s7">7. Validation &amp; calibration</a>
+  <a href="#s74">7.4 TOAT chemistry</a>
+  <a href="#s76">7.6 Raw NetCDF &amp; meteorites</a>
   <a href="#s8">8. Running now &amp; limits</a>
   <a href="#s9">9. Glossary</a>
   <a href="#s10">10. Code map</a>
@@ -352,7 +384,7 @@ Decision: ACCEPT skeleton if (margin &ge; 0.07 AND z &ge; 4.0); otherwise ABSTAI
   <tr><td>Pretrained Graph-AFM network (best of 12 input settings)</td><td>0.37</td></tr>
   <tr><td>Our artifact-augmented fine-tuned Graph-AFM</td><td>0.27 to 0.37</td></tr>
 </table>
-<p><span class="bad">Neither model beat the random-placement baseline.</span> Even on PTCDA with known scale and no burned-in labels, the sim-to-real appearance gap prevented reliable atom decoding. This is why we switch to physics-based analysis-by-synthesis.</p>
+<p><span class="bad">Neither model beat the random-placement baseline.</span> Even on PTCDA with known scale and no burned-in labels, the sim-to-real appearance gap prevented reliable atom decoding. This is why we switched to physics-based analysis-by-synthesis.</p>
 
 <h2 id="s7">7. Does analysis-by-synthesis work? (Ablations, calibration &amp; unknowns)</h2>
 
@@ -457,7 +489,7 @@ Decision: ACCEPT skeleton if (margin &ge; 0.07 AND z &ge; 4.0); otherwise ABSTAI
   <figcaption><code>meteorite1</code> (203&times;205 frames only), top candidate <code>poly4_0002</code> (4 rings, score 0.442, margin +0.016, 0.09 &Aring;/px). The simulation overlaps part of the ring cluster, but the real molecule is a longer structure with features that a flat 4-ring PAH cannot reproduce, so the answer is to abstain.</figcaption>
 </figure>
 
-<h3>7.4 Known-answer tests on TOAT (added after identifying the sample)</h3>
+<h3 id="s74">7.4 Known-answer tests on TOAT (added after identifying the sample)</h3>
 <p>After the blind run we found that <code>TOAT_exp</code> is a <b>known</b> molecule: TOAT = 1,5,9-trioxo-13-azatriangulene (C<sub>21</sub>H<sub>9</sub>NO<sub>3</sub>), used as an experimental test case by Kurki et al., <i>ACS Nano</i> 2024. Its framework is exactly the 6-ring triangle our pipeline selected blind from 1,044 candidates, with a nitrogen at the centre and three C=O bridges. <b>That makes TOAT_exp a third validation molecule, and the skeleton call was correct.</b> It also lets us ask a question the polyhex library cannot: can the method place the heteroatoms?</p>
 <p>We built 11 candidates that keep the triangular framework and vary only the chemistry (centre atom N / CH / B, bridges C=O / O / NH / CH<sub>2</sub>, plus all-carbon triangulene decoys), each in two versions: with Gasteiger partial charges and with none. Stage-2 scores on <code>TOAT_exp</code>:</p>
 <table>
@@ -487,7 +519,7 @@ Decision: ACCEPT skeleton if (margin &ge; 0.07 AND z &ge; 4.0); otherwise ABSTAI
 </ul>
 <p>Doing better would need reliable per-sample pixel sizes and surface-adsorbed (not gas-phase) geometries for flexible, non-planar molecules. We stopped here rather than present a structure we cannot defend.</p>
 
-<h3>7.6 Raw microscope files: true pixel size and meteorite re-ranking</h3>
+<h3 id="s76">7.6 Raw microscope files: true pixel size and meteorite re-ranking</h3>
 <p>The paper's Zenodo deposit (doi:10.5281/zenodo.18891055) contains the raw GXSM NetCDF scans (<code>MurchisonAcetonHRAFMMaps.zip</code>, 704&nbsp;MB, 3,214 files). 101 raw files match the scan numbers in our meteorite PNG names. They record the real scan window, so the pixel size no longer has to be searched:</p>
 <table>
   <tr><th>Sample</th><th>True pixel size (raw files)</th><th>What our search had picked</th></tr>
@@ -508,7 +540,7 @@ Decision: ACCEPT skeleton if (margin &ge; 0.07 AND z &ge; 4.0); otherwise ABSTAI
   <li><b>Measured formulas.</b> The deposit lists 19,706 formulas measured by negative-ion FT-ICR MS in the acetone extract. 69% have odd H counts, so they are ions, most likely [M&minus;H]<sup>&minus;</sup>. Matching candidates as (C, H&minus;1, N, O): the transcribed proposal for molecule 13 (C<sub>37</sub>H<sub>26</sub>O) appears as C<sub>37</sub>H<sub>25</sub>O, which is supporting evidence at the formula level. None of the pure hydrocarbons (polyhexes, the molecule-6 proposal) match, but hydrocarbons barely ionise in negative ESI, so their absence means nothing. We use the list only as positive evidence for O/N-containing candidates.</li>
   <li><b>Molecule size.</b> A segmentation-based size measurement underestimated the known PTCDA by about 30% (9.8&times;5.1 &Aring; against 13.9&times;7.3 &Aring; for the padded structure), so it is reported as a diagnostic and not used to reject candidates.</li>
 </ul>
-<p><b>Geometry correction.</b> Gas-phase conformers of single-bond-linked ring chains were 2.7&ndash;8.5 &Aring; thick, while the simulation box is 6 &Aring; tall and the tip only senses the top ~1 &Aring;. The earlier proposal tests in &sect;7.5 used such conformers, which partly explains their poor scores. All further runs use planar copies or copies with heavy-atom corrugation compressed to &le;0.8 &Aring;, as expected for molecules adsorbed on Cu(111).</p>
+<p><b>Geometry correction.</b> Gas-phase conformers of single-bond-linked ring chains were 2.7&ndash;8.5 &Aring; thick, while the simulation box is 6 &Aring; tall and the tip only senses the top ~1 &Aring;. The earlier proposal tests in &sect;7.5 used such conformers, which partly explains their poor scores. All further runs use planar copies or a simple linear z-scaling heuristic that compresses heavy-atom corrugation to &le;0.8 &Aring; (approximating Cu(111) adsorption flattening; not DFT-relaxed on the surface).</p>
 <p><b>Raw stacks against 2,323 candidates</b> (label-free stacks from the raw &Delta;f arrays, true pixel size fixed, meteorite1 restricted to its clean 203&times;205 frames; the fused-hexagon list, 600 single-bond-linked aromatic chains of 2&ndash;4 units in planar and Cu(111)-flattened geometries, and the planar/flattened transcribed proposals; 1,655 distinct molecules after merging conformers):</p>
 <table>
   <tr><th>Sample</th><th>Top distinct molecule (score)</th><th>Runner-up (score)</th><th>First-pass margin / z</th><th>Best transcribed proposal</th><th>Decision</th></tr>
@@ -520,7 +552,7 @@ Decision: ACCEPT skeleton if (margin &ge; 0.07 AND z &ge; 4.0); otherwise ABSTAI
 <h2 id="s8">8. What is running now &amp; next steps</h2>
 <ul>
   <li><b>Raw-stack meteorite ranking:</b> done, see the end of &sect;7.6 (abstain on both).</li>
-  <li><b>Hard-mode calibration (local GPU, resumes after the raw-stack run):</b> 40 trials with perturbed physics and out-of-library truths; 4 finished so far, all in-library truths ranked first but with margins 0.026&ndash;0.046, below the acceptance threshold. The Saarland GPU cluster that was meant to run these in parallel is unreachable (SSH blocked for our address; admin ticket needed), so the trials run overnight on the laptop.</li>
+  <li><b>Hard-mode calibration (running on local GPU):</b> 40 trials with perturbed physics (tip stiffness, tilt, blur, coloured labels, continuous pixel size) and 20 true out-of-library truths; 7 in-library trials finished so far (6 of 7 ranked 1st, 1 ranked 2nd, margins 0.005&ndash;0.053, z 2.64&ndash;4.18 &mdash; all below the conservative 0.07/4.0 gate). Running locally overnight on the laptop GPU while cluster SSH key setup is pending.</li>
   <li><b>Submission:</b> 1&ndash;2 page summary (drafted), 2-minute video (script drafted), Miro team card.</li>
 </ul>
 
@@ -546,7 +578,10 @@ Decision: ACCEPT skeleton if (margin &ge; 0.07 AND z &ge; 4.0); otherwise ABSTAI
 <table>
   <tr><th>File</th><th>Role</th></tr>
   <tr><td><code>afm14/candidates.py</code></td><td>Enumerates planar 3&ndash;8 ring polyhexes on a honeycomb lattice (1,101 <code>.xyz</code> files + metadata).</td></tr>
-  <tr><td><code>afm14/dedup_library.py</code></td><td>Detects the 57 hole-filling duplicates (same atom coordinates up to rotation/reflection) &rarr; 1,044 distinct molecules.</td></tr>
+  <tr><td><code>afm14/build_biaryl.py</code></td><td>Enumerates single-bond-linked aromatic chains (600 molecules, 2&ndash;4 ring units, 24&ndash;40 heavy atoms) for meteorite testing.</td></tr>
+  <tr><td><code>afm14/dedup_library.py</code>, <code>analyze_runs.py</code></td><td>Collapses the 57 polyhex hole-filling duplicates and merges conformer suffixes (<code>_flat</code>/<code>_ads</code>/<code>_up</code>/<code>_down</code>) to compute distinct-molecule margins and z-scores.</td></tr>
+  <tr><td><code>afm14/rawdata.py</code></td><td>Reads raw GXSM NetCDF scans, extracts true physical pixel sizes (<code>rangex/dimx</code>), and crops label-free raw &Delta;f stacks.</td></tr>
+  <tr><td><code>afm14/formula_filter.py</code>, <code>footprint.py</code></td><td>Cross-checks candidates against negative-ESI FT-ICR MS acetone formulas ([M&minus;H]<sup>&minus;</sup>) and measures diagnostic molecule extents.</td></tr>
   <tr><td><code>afm14/rank_candidates.py</code></td><td>Two-pass GPU analysis-by-synthesis ranker (Config C: colour-label masking, single <code>--size</code> filter, zero-padded linear FFT correlation, Stage-1 z-scores).</td></tr>
   <tr><td><code>afm14/run_ablation.sh</code>, <code>summarize_ablation.py</code></td><td>Runs and summarises the 5-config scorer ablation (A&ndash;E) on uncharged PTCDA and <code>136&times;139</code> H2Pc.</td></tr>
   <tr><td><code>afm14/sim_recovery.py</code>, <code>hard_recovery.py</code></td><td>Blind recovery and leave-out calibration suites (standard 12+12 completed; hard-mode perturbed-physics + true-OOD running).</td></tr>
@@ -556,5 +591,37 @@ Decision: ACCEPT skeleton if (margin &ge; 0.07 AND z &ge; 4.0); otherwise ABSTAI
 </table>
 <p class="sub">Repository: <a href="https://github.com/EmilioVenegas/afm-structure-hackathon">github.com/EmilioVenegas/afm-structure-hackathon</a></p>
 </main>
+<script>
+  (function() {
+    var root = document.documentElement;
+    var btn = document.getElementById('theme-toggle');
+    var icon = document.getElementById('theme-icon');
+    var label = document.getElementById('theme-label');
+    var mq = window.matchMedia('(prefers-color-scheme: dark)');
+
+    function currentTheme() {
+      var explicit = root.getAttribute('data-theme');
+      if (explicit === 'light' || explicit === 'dark') return explicit;
+      return mq.matches ? 'dark' : 'light';
+    }
+
+    function syncButton() {
+      var isDark = currentTheme() === 'dark';
+      icon.textContent = isDark ? '\u2600\uFE0F' : '\uD83C\uDF19';
+      label.textContent = isDark ? 'Light mode' : 'Dark mode';
+      btn.setAttribute('aria-pressed', String(!isDark));
+    }
+
+    btn.addEventListener('click', function() {
+      var next = currentTheme() === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      localStorage.setItem('afm14-theme', next);
+      syncButton();
+    });
+
+    if (mq.addEventListener) mq.addEventListener('change', syncButton);
+    syncButton();
+  })();
+</script>
 </body>
 </html>

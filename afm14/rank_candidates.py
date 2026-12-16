@@ -108,6 +108,17 @@ def _shift_window(cc):
     idx = torch.cat([torch.arange(0, MAXSHIFT + 1), torch.arange(NP - MAXSHIFT, NP)]).to(cc.device)
     return cc[..., idx, :][..., idx]
 
+def monotone(S):
+    """Mean over real slices of S[k, j_k] maximised over sim-slice paths j_0 <= j_1 <= ... (or >=, either direction).
+    S: (A, m, n). Real slices are in file order; repeats are allowed (real steps may be finer than sim steps)."""
+    def best(T):
+        acc = T[:, 0]
+        for k in range(1, T.shape[1]):
+            acc = T[:, k] + torch.cummax(acc, dim=-1).values
+        return acc.amax(-1)
+    return torch.maximum(best(S), best(S.flip(-1))) / S.shape[1]
+
+
 
 @torch.no_grad()
 def correlate(sim_f, rfft, angles, mirror_flags):
@@ -131,7 +142,8 @@ def correlate(sim_f, rfft, angles, mirror_flags):
                 if CFG['lock_xy']:
                     v = a_.amax(2).mean(1).flatten(1).amax(-1)                             # best sim slice per real slice at each shared shift
                 else:
-                    v = a_.flatten(3).amax(-1).amax(2).mean(1)                              # old: per-pair shift and slice
+                    S = a_.flatten(3).amax(-1)                                              # (A,m,10): best shift per (real, sim) slice pair
+                    v = monotone(S) if CFG.get('order') == 'mono' else S.amax(2).mean(1)   # mono: heights must follow the stack order
             else:
                 pos, neg = cc.amax(2), (-cc).amax(2)                                       # (A,m,y,x): best sim slice per real slice and shift
                 if CFG['lock_xy']:
@@ -163,6 +175,7 @@ def main():
     ap.add_argument('--mask', default=None, choices=['0', '1'])
     ap.add_argument('--list', default=None, help='text file with candidate basenames to use (subset)')
     ap.add_argument('--size', default=None, help="keep only frames of this size, e.g. 270x270 (one scan window = one pixel size)")
+    ap.add_argument('--order', default=None, choices=['free', 'mono'], help='mono: matched simulated heights must follow the real stack order')
     a = ap.parse_args()
     CFG.update(CFGS[a.cfg])
     if a.size: CFG['frame_size'] = tuple(int(v) for v in a.size.split('x'))
@@ -170,6 +183,10 @@ def main():
     if a.lock: CFG['lock_xy'] = a.lock == '1'
     if a.linear: CFG['linear'] = a.linear == '1'
     if a.mask: CFG['mask_labels'] = a.mask == '1'
+    if a.order == 'mono':
+        if CFG['lock_xy'] or CFG['sign'] != 'abs':
+            raise SystemExit('--order mono is implemented for the per-slice-shift |NCC| scorer (config C) only')
+        CFG['order'] = 'mono'
     print('config', CFG, flush=True)
     env = oclu.OCLEnvironment(i_platform=0); FFcl.init(env); oclr.init(env)
     af = AFMulator(pixPerAngstrome=20, lvec=np.array([[0, 0, 0], [24, 0, 0], [0, 24, 0], [0, 0, 6.]]),
