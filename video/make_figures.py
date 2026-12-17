@@ -1,4 +1,4 @@
-"""Clean light-mode result figures for the demo video, built from the identify.py outputs (report.json) of TS270 and TS332.
+"""Clean light-mode result figures for the demo video, built from the afm_solve.py outputs (report.json) of TS270 and TS332.
 Writes video/figs/verdict_TS270.png and video/figs/sidegroup_TS332.png (1920x1000). Needs RDKit + matplotlib (omtra python)."""
 import json, os, re, shutil, subprocess
 import numpy as np
@@ -11,7 +11,7 @@ from rdkit.Chem import Draw
 HERE = os.path.dirname(os.path.abspath(__file__))
 AFM = os.path.abspath(os.path.join(HERE, '..', '..', 'afm14'))
 INK, MUTED, GREEN, AMBER, GRAY, LINE = '#1f2328', '#656d76', '#1a7f37', '#bf8700', '#afb8c1', '#d0d7de'
-RUN = lambda t: os.path.join(AFM, 'runs', 'identify', f'cpt_CPT_{t}' if t.startswith('TS') else t)   # t: CPT tag (TS270) or a full folder name (raw_meteorite2, TOAT_exp)
+RUN = lambda t: os.path.join(AFM, 'runs', 'solve', f'cpt_CPT_{t}' if t.startswith('TS') else t)   # t: CPT tag (TS270) or a full folder name (raw_meteorite2, TOAT_exp)
 plt.rcParams['font.family'] = 'DejaVu Sans'
 
 
@@ -60,7 +60,7 @@ def verdict(t='TS270'):
 
 def sidegroup(t='TS332'):
     r = json.load(open(os.path.join(RUN(t), 'report.json'))); g = r['sidegroup']
-    xyz = os.path.join(AFM, 'library', f'sg_identify_cpt_CPT_{t}', g['best_variant'] + '.xyz')
+    xyz = os.path.join(AFM, 'library', f'sg_solve_cpt_CPT_{t}', g['best_variant'] + '.xyz')
     smi = open(xyz).read().split('\n')[1].split()[0]
     fig, ax = canvas(); ax.axis('off')
     bx = fig.add_axes([0.07, 0.16, 0.36, 0.62], facecolor='white')

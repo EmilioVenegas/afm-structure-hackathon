@@ -4,7 +4,7 @@ Simulates every candidate molecule with PPAFM (via rank_candidates.py), ranks th
 turns the margin into a calibrated confidence, optionally checks for side groups, and writes report.html with the real
 slices next to the simulated slices of the proposed molecule.
 
-usage: ~/.conda/envs/omtra/bin/python identify.py <folder> [--library polyhex|chains|all] [--scales 0.11,0.12,0.13,0.14]
+usage: ~/.conda/envs/omtra/bin/python afm_solve.py <folder> [--library polyhex|chains|all] [--scales 0.11,0.12,0.13,0.14]
                                                     [--size WxH] [--sidegroups] [--out DIR] [--reuse]
 <folder> is looked up relative to the current directory, then in ../hrafm/. Output: <out>/report.html, report.json,
 core.json (scores), events.jsonl (timestamped console log).
@@ -28,7 +28,7 @@ T0 = time.time()
 EV = None
 
 
-def log(text, prefix='[identify] '):
+def log(text, prefix='[afm_solve] '):
     line = prefix + text
     print(line, file=sys.__stdout__, flush=True)
     EV.write(json.dumps({'t': round(time.time() - T0, 2), 'line': line}) + '\n'); EV.flush()
@@ -96,7 +96,7 @@ def main():
 
     folder = os.path.abspath(a.folder if os.path.exists(a.folder) else os.path.join(HERE, '..', 'hrafm', a.folder))
     base = os.path.basename(folder.rstrip('/'))
-    out = os.path.abspath(a.out or R(f'runs/identify/{base}'))
+    out = os.path.abspath(a.out or R(f'runs/solve/{base}'))
     os.makedirs(out, exist_ok=True)
     EV = open(os.path.join(out, 'events.jsonl'), 'w')
     imgs = sorted(f for ext in ('png', 'jpg', 'jpeg') for f in glob.glob(os.path.join(folder, '*.' + ext)))
@@ -135,7 +135,7 @@ def main():
     top = D[0][0].removesuffix('.xyz')
     if a.sidegroups:
         step(4, 'side groups (CH3, C2H5, OH, OCH3, CHO, NH2, Cl, Br, ring N at every edge site)')
-        sgdir = R(f'library/sg_identify_{base}')
+        sgdir = R(f'library/sg_solve_{base}')
         shutil.rmtree(sgdir, ignore_errors=True); os.makedirs(sgdir)
         LIBDIRS.append(sgdir)
         n = 0

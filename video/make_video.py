@@ -1,11 +1,11 @@
 """Render the silent CLI demo video (1920x1080, 30 fps, H.264, light theme) frame by frame and write timeline.md.
 
 usage: ~/.conda/envs/omtra/bin/python make_video.py          (needs ffmpeg)
-Inputs: afm14/runs/identify/cpt_CPT_TS270|TS332/{report.json,sbs_*.png}, video/events_TS270.jsonl (log of the real run),
+Inputs: afm14/runs/solve/cpt_CPT_TS270|TS332/{report.json,sbs_*.png}, video/events_TS270.jsonl (log of the real run),
         figures from make_figures.py
 Output: video/demo_silent.mp4 (no audio), video/timeline.md
 """
-import json, os, subprocess
+import json, os, re, subprocess
 from PIL import Image, ImageDraw, ImageFont
 import make_figures
 
@@ -19,26 +19,31 @@ FD = '/usr/share/fonts/TTF/'
 font = lambda f, s: ImageFont.truetype(FD + f, s)
 F_REG, F_BOLD, F_MONO = 'DejaVuSans.ttf', 'DejaVuSans-Bold.ttf', 'DejaVuSansMono.ttf'
 
-RUN = lambda t: os.path.join(AFM, 'runs', 'identify', f'cpt_CPT_{t}')
+RUN = lambda t: os.path.join(AFM, 'runs', 'solve', f'cpt_CPT_{t}')
 rep332 = json.load(open(os.path.join(RUN('TS332'), 'report.json')))
 sg = rep332['sidegroup']
 FIG = lambda n: os.path.join(HERE, 'figs', n)
 
-# (start, end, kind, payload, caption, script paragraph)
-SHOTS = [
-    (0, 4, 'card', ['Challenge 1.4: molecular structure from NC-AFM', 'One command: from AFM images to a structure and a confidence'], None, 'Intro'),
-    (4, 24, 'terminal', os.path.join(HERE, 'events_TS270.jsonl'), 'One command: simulate 1,101 candidate molecules with PPAFM and rank them', 'The command'),
-    (24, 34, 'still', FIG('sbs_top1_TS270.png'), 'Real image, simulated image of the best candidate, and their overlay', 'The match'),
-    (34, 46, 'still', FIG('verdict_TS270.png'), 'Result for TS270: a structure and how sure we are', 'The result'),
-    (46, 54, 'still', FIG('sbs_bare_TS332.png'), 'TS332, bare framework: the bright spot is not explained', 'Side groups'),
-    (54, 62, 'still', FIG('sbs_group_TS332.png'), 'TS332 with a raised side group: the bright spot is explained', 'Side groups'),
-    (62, 72, 'still', FIG('sidegroup_TS332.png'), f'The score gain (+{sg["gain"]:.2f}) is far above the 0.09 needed to call a side group present', 'Side groups'),
-    (72, 82, 'still', FIG('sbs_top1_raw_meteorite2.png'), 'Another sample, a meteorite molecule: 6 of its 17 images (top) and the simulated images of the best candidate (bottom)', 'Meteorite'),
-    (82, 92, 'still', FIG('verdict_raw_meteorite2.png'), 'Meteorite sample: the program does not commit to an answer', 'Meteorite'),
-    (92, 102, 'still', FIG('sbs_top1_TOAT_exp.png'), 'Another sample, TOAT_exp: 6 of its 10 images (top) and the simulated images of the best candidate (bottom)', 'TOAT'),
-    (102, 112, 'still', FIG('verdict_TOAT_exp.png'), 'TOAT_exp: the program accepts its answer', 'TOAT'),
-    (112, 118, 'card', ['Challenge 1.4: molecular structure from NC-AFM', 'Team 6 · Emilio Alonso Venegas Hernandez · INM Saarbrücken', 'github.com/EmilioVenegas/afm-structure-hackathon'], None, 'Outro'),
+MOCK_KEEP = ('step ', 'folder', 'slices', 'library', ' 300/1101', ' 600/1101', ' 900/1101', ' 1100/1101', '#1 ', '#2 ', '#3 ', 'margin',
+             'side-group variants', 'best side-group', 'report:')
+# (duration s, kind, payload, caption, script paragraph); start/end times are accumulated below
+_SPEC = [
+    (4, 'card', ['Challenge 1.4: molecular structure from NC-AFM', 'One command: from AFM images to a structure and a confidence'], None, 'Intro'),
+    (10, 'terminal', os.path.join(HERE, 'events_TS270.jsonl'), 'One command: simulate 1,101 candidate molecules with PPAFM and rank them', 'The command'),
+    (10, 'still', FIG('sbs_top1_TS270.png'), 'Real image, simulated image of the best candidate, and their overlay', 'The match'),
+    (12, 'still', FIG('verdict_TS270.png'), 'Result for TS270: a structure and how sure we are', 'The result'),
+    (8, 'still', FIG('sbs_bare_TS332.png'), 'TS332, bare framework: the bright spot is not explained', 'Side groups'),
+    (8, 'still', FIG('sbs_group_TS332.png'), 'TS332 with a raised side group: the bright spot is explained', 'Side groups'),
+    (10, 'still', FIG('sidegroup_TS332.png'), f'The score gain (+{sg["gain"]:.2f}) is far above the 0.09 needed to call a side group present', 'Side groups'),
+    (10, 'still', FIG('sbs_top1_raw_meteorite2.png'), 'Another sample, a meteorite molecule: 6 of its 17 images (top) and the simulated images of the best candidate (bottom)', 'Meteorite'),
+    (10, 'still', FIG('verdict_raw_meteorite2.png'), 'Meteorite sample: the program does not commit to an answer', 'Meteorite'),
+    (10, 'still', FIG('sbs_top1_TOAT_exp.png'), 'Another sample, TOAT_exp: 6 of its 10 images (top) and the simulated images of the best candidate (bottom)', 'TOAT'),
+    (10, 'still', FIG('verdict_TOAT_exp.png'), 'TOAT_exp: the program accepts its answer', 'TOAT'),
+    (6, 'card', ['Challenge 1.4: molecular structure from NC-AFM', 'Team 6 · Emilio Alonso Venegas Hernandez · INM Saarbrücken', 'github.com/EmilioVenegas/afm-structure-hackathon'], None, 'Outro'),
 ]
+SHOTS, _t = [], 0
+for _d, *_rest in _SPEC:
+    SHOTS.append((_t, _t + _d, *_rest)); _t += _d
 DUR = SHOTS[-1][1]
 
 
@@ -89,13 +94,19 @@ class Shot:
         elif kind == 'still':
             self.base, self.bar = make_still_base(payload), caption_bar(caption)
         else:
-            self.ev = [json.loads(l) for l in open(payload)]
-            self.T = self.ev[-1]['t']
-            self.span = self.dur - 2.5
-            self.caption = caption + f' (real run {self.T / 60:.0f} min on an RTX 4060, shown {self.T / self.span:.0f}× faster)'
+            ev = [json.loads(l) for l in open(payload)]
+            # condensed replay: a hand-picked subset of the real log lines (headers, progress milestones, ranking, verdicts), paced for the video
+            keep = [re.sub(r' \(PPAFM[^)]*\)$', '', e['line'].replace('[identify]', '[afm_solve]').replace('runs/identify', 'runs/solve')) for e in ev
+                    if any(k in e['line'] for k in MOCK_KEEP) and 'done in' not in e['line']]
+            wt = [2.0 if 'step ' in l and '/6:' in l else 1.0 for l in keep]
+            t0, t1, cum = 1.5, self.dur - 1.5, 0.0
+            self.mock = []
+            for l, w_ in zip(keep, wt):
+                self.mock.append((t0 + (t1 - t0) * cum / sum(wt), l)); cum += w_
+            self.caption = caption + f' (condensed output; a real run takes about {ev[-1]["t"] / 60:.0f} min on a laptop GPU)'
             self.bar = caption_bar(self.caption)
-            self.fm = font(F_MONO, 22)
-            self.cmd = 'python identify.py cpt_CPT_TS270 --sidegroups'
+            self.fm = font(F_MONO, 28)
+            self.cmd = 'python afm_solve.py cpt_CPT_TS270 --sidegroups'
             self.prompt = 'emilio@laptop:afm14$ '
 
     def render(self, t):
@@ -114,17 +125,16 @@ class Shot:
 
     def render_terminal(self, t):
         im = Image.new('RGB', (W, H), (246, 248, 250)); d = ImageDraw.Draw(im)
-        typed = self.cmd[:int(len(self.cmd) * min(1.0, t / 1.8))]
+        typed = self.cmd[:int(len(self.cmd) * min(1.0, t / 1.3))]
         lines = [(self.prompt + typed, 'prompt')]
-        if t >= 2.0:
-            tv = (min(t, 2.0 + self.span) - 2.0) / self.span * self.T
-            lines += [(e['line'], 'ev') for e in self.ev if e['t'] <= tv]
-        lines = lines[-36:]
+        if t >= 1.5:
+            lines += [(l, 'ev') for tm, l in self.mock if tm <= t]
+        lines = lines[-27:]
         cw = self.fm.getlength('M')
         for i, (txt, kind) in enumerate(lines):
-            if len(txt) > 140:
-                txt = txt[:139] + '…'
-            y = -4 + 28 * i
+            if len(txt) > 110:
+                txt = txt[:109] + '…'
+            y = 4 + 36 * i
             if kind == 'prompt':
                 d.text((40, y), self.prompt, font=self.fm, fill=GREEN); d.text((40 + cw * len(self.prompt), y), txt[len(self.prompt):], font=self.fm, fill=INK)
                 continue
@@ -133,10 +143,10 @@ class Shot:
             elif 'ACCEPT' in txt or '-> present' in txt or 'report:' in txt: col = GREEN
             elif 'low confidence' in txt or '-> none' in txt: col = AMBER
             d.text((40, y), txt, font=self.fm, fill=col)
-        if int(t * 2) % 2 == 0 and t < 2.0 + self.span + 0.4:
-            y = -4 + 28 * (len(lines) - 1)
+        if int(t * 2) % 2 == 0 and t < self.dur - 1.0:
+            y = 4 + 36 * (len(lines) - 1)
             x = 40 + cw * len(lines[-1][0])
-            d.rectangle((x, y + 3, x + cw, y + 27), fill=INK)
+            d.rectangle((x, y + 4, x + cw, y + 33), fill=INK)
         im.paste(self.bar, (0, 1000))
         return im
 
@@ -154,7 +164,7 @@ Record narration to these timestamps; mux with
 |---|---|---|---|
 {rows}
 
-The terminal shot replays the real log of `identify.py cpt_CPT_TS270 --sidegroups` (`events_TS270.jsonl`), time-compressed.
+The terminal shot is a condensed, hand-paced replay of a subset of the output lines of the real run of `afm_solve.py cpt_CPT_TS270 --sidegroups` (`events_TS270.jsonl`; the real run takes about 18 min). All numbers on screen come from that run; the log was produced when the script was still called `identify.py`, so the `[identify]` prefix is rewritten to `[afm_solve]` on screen.
 Rebuild with `~/.conda/envs/omtra/bin/python video/make_video.py` (regenerates `figs/` first).
 '''
 

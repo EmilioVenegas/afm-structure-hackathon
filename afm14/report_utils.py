@@ -1,4 +1,4 @@
-"""Shared helpers for proposals.py and identify.py: calibrated confidence models, candidate lookup, SMILES, drawing.
+"""Shared helpers for proposals.py and afm_solve.py: calibrated confidence models, candidate lookup, SMILES, drawing.
 Runs under the RDKit interpreter (~/.conda/envs/omtra/bin/python)."""
 import glob, json, os, re
 import numpy as np
