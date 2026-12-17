@@ -12,9 +12,9 @@ Timings are for a spoken read at a normal pace (about 150 words/min, roughly 300
 
 "A neural network trained on simulated images did no better on real PTCDA than random atom placements. So we changed approach."
 
-**0:30–0:50: The method** *(section 3 pipeline diagram, then the PTCDA match)*
+**0:30–0:50: The method** *(terminal: identify.py run, then real vs simulated slices)*
 
-"Going from a molecule to its image is physics we can compute. So we simulate every candidate molecule with PPAFM and rank them by how well they match the real stack, over scale, rotation, mirror and shift. Candidates come from chemistry rules: ring frameworks, ring chains, and side-group variants."
+"Going from a molecule to its image is physics we can compute. One command simulates every candidate with PPAFM and ranks them by how well they match the real stack, over scale, rotation, mirror and shift. Here are the real slices next to the simulated ones of the winner."
 
 **0:50–1:15: Confidence** *(section 7.2 tables)*
 

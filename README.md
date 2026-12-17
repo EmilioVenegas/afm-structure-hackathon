@@ -39,6 +39,7 @@ overfit (reached a higher score than the true PTCDA with an invented molecule). 
 - `afm14/cluster/`: Colab scripts (`colab_prep.sh`, runners, check) used for the hard-mode calibrations; the HTCondor scripts were unused (SSH blocked).
 - `afm14/evalgraph.py`, `finetune.py`, `realdata.py`, `mutate_search.py`, `abs_test.py`, `ringspacing.py`: the failed or superseded attempts, kept for the record.
 - `patches/` fixes to Graph-AFM (CPU peak finding); `colab_setup.sh` sets up Colab.
+- `afm14/identify.py` (one-command CLI: folder of slices to ranked structure, calibrated confidence, side-group check, `report.html`), `report_utils.py` (shared confidence models and RDKit helpers, also used by `proposals.py`), `sidebyside.py` (real slices next to the simulated slices of a candidate); `video/` holds the silent demo video builder (`make_video.py`), `timeline.md` and the stills.
 
 ## Reproduce (Linux, NVIDIA GPU with OpenCL, about 8 GB)
 ```bash
@@ -54,6 +55,7 @@ python sim_recovery.py 12 250            # truth present;  add `leave_out` for t
 python select_ood.py && python hard_recovery.py gen 20 20 250   # select_ood.py needs RDKit
 for t in $(seq 0 39); do python hard_recovery.py score $t; done && python hard_recovery.py collect
 python cpt_prep.py && ./run_pitch.sh && python3 pitch_eval.py   # pitch mixture + side groups (RDKit python in sg_recovery: RDKIT_PY)
+~/.conda/envs/omtra/bin/python identify.py cpt_CPT_TS270 --sidegroups   # one command: proposal + confidence + side-group check -> runs/identify/cpt_CPT_TS270/report.html (RDKit python; calls the scorer venv, override with SCORER_PY)
 ```
 The organisers' image data and the Graph-AFM molecule database (133 MB, downloaded by `colab_setup.sh`) are not in this repo.
 The Colab recipe for the abandoned fine-tune is in `colab_setup.sh`.
