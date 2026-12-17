@@ -11,7 +11,7 @@ from rdkit.Chem import Draw
 HERE = os.path.dirname(os.path.abspath(__file__))
 AFM = os.path.abspath(os.path.join(HERE, '..', '..', 'afm14'))
 INK, MUTED, GREEN, AMBER, GRAY, LINE = '#1f2328', '#656d76', '#1a7f37', '#bf8700', '#afb8c1', '#d0d7de'
-RUN = lambda t: os.path.join(AFM, 'runs', 'identify', f'cpt_CPT_{t}')
+RUN = lambda t: os.path.join(AFM, 'runs', 'identify', t if t.startswith('raw_') else f'cpt_CPT_{t}')   # t: CPT tag (TS270) or a full folder name (raw_meteorite2)
 plt.rcParams['font.family'] = 'DejaVu Sans'
 
 
@@ -50,7 +50,9 @@ def verdict(t='TS270'):
     ax.add_patch(FancyBboxPatch((x, 0.37), 0.38 * p, 0.045, boxstyle='round,pad=0,rounding_size=0.02', fc=GREEN if r['accept'] else AMBER, ec='none', transform=ax.transAxes))
     ax.text(x, 0.29, f'{p * 100:.0f} % chance this is right', fontsize=36, color=INK, fontweight='bold', transform=ax.transAxes)
     ax.text(x, 0.235, f'margin {r["margin"]:+.3f}   ·   z {r["z"]:.1f}', fontsize=22, color=MUTED, transform=ax.transAxes)
-    badge(ax, x, 0.10, 'ACCEPT' if r['accept'] else 'LOW CONFIDENCE', GREEN if r['accept'] else AMBER, w=0.2 if r['accept'] else 0.34)
+    if not r['accept']:
+        ax.text(x, 0.175, 'lead too small: no commitment', fontsize=24, color=AMBER, transform=ax.transAxes)
+    badge(ax, x, 0.07, 'ACCEPT' if r['accept'] else 'LOW CONFIDENCE', GREEN if r['accept'] else AMBER, w=0.2 if r['accept'] else 0.34)
     fig.savefig(os.path.join(HERE, 'figs', f'verdict_{t}.png'), facecolor='white'); plt.close(fig)
 
 
@@ -91,8 +93,9 @@ def sbs_first_slice(t='TS332'):
 
 def main():
     os.makedirs(os.path.join(HERE, 'figs'), exist_ok=True)
-    shutil.copy(os.path.join(RUN('TS270'), 'sbs_top1.png'), os.path.join(HERE, 'figs', 'sbs_top1_TS270.png'))
-    verdict('TS270'); sidegroup('TS332'); sbs_first_slice('TS332')
+    for t in ('TS270', 'raw_meteorite2'):
+        shutil.copy(os.path.join(RUN(t), 'sbs_top1.png'), os.path.join(HERE, 'figs', f'sbs_top1_{t}.png'))
+    verdict('TS270'); verdict('raw_meteorite2'); sidegroup('TS332'); sbs_first_slice('TS332')
 
 
 if __name__ == '__main__':

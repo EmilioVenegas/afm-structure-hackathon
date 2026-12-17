@@ -33,7 +33,9 @@ SHOTS = [
     (46, 54, 'still', FIG('sbs_bare_TS332.png'), 'TS332, bare framework: the bright spot is not explained', 'Side groups'),
     (54, 62, 'still', FIG('sbs_group_TS332.png'), 'TS332 with a raised side group: the bright spot is explained', 'Side groups'),
     (62, 72, 'still', FIG('sidegroup_TS332.png'), f'The score gain (+{sg["gain"]:.2f}) is far above the 0.09 needed to call a side group present', 'Side groups'),
-    (72, 78, 'card', ['identify.py', 'Team 6 · Emilio Alonso Venegas Hernandez · INM Saarbrücken', 'github.com/EmilioVenegas/afm-structure-hackathon'], None, 'Outro'),
+    (72, 82, 'still', FIG('sbs_top1_raw_meteorite2.png'), 'Another sample, a meteorite molecule: 6 of its 17 images (top) and the simulated images of the best candidate (bottom)', 'Meteorite'),
+    (82, 92, 'still', FIG('verdict_raw_meteorite2.png'), 'Meteorite sample: the program does not commit to an answer', 'Meteorite'),
+    (92, 98, 'card', ['identify.py', 'Team 6 · Emilio Alonso Venegas Hernandez · INM Saarbrücken', 'github.com/EmilioVenegas/afm-structure-hackathon'], None, 'Outro'),
 ]
 DUR = SHOTS[-1][1]
 

@@ -56,6 +56,7 @@ python select_ood.py && python hard_recovery.py gen 20 20 250   # select_ood.py 
 for t in $(seq 0 39); do python hard_recovery.py score $t; done && python hard_recovery.py collect
 python cpt_prep.py && ./run_pitch.sh && python3 pitch_eval.py   # pitch mixture + side groups (RDKit python in sg_recovery: RDKIT_PY)
 ~/.conda/envs/omtra/bin/python identify.py cpt_CPT_TS270 --sidegroups   # one command: proposal + confidence + side-group check -> runs/identify/cpt_CPT_TS270/report.html (RDKit python; calls the scorer venv, override with SCORER_PY)
+~/.conda/envs/omtra/bin/python identify.py raw_meteorite2 --library all --scales 0.1364   # meteorite stack: honest low-confidence answer -> results/report_meteorite2.html
 ```
 The organisers' image data and the Graph-AFM molecule database (133 MB, downloaded by `colab_setup.sh`) are not in this repo.
 The Colab recipe for the abandoned fine-tune is in `colab_setup.sh`.

@@ -1,0 +1,58 @@
+{"t": 0.0, "line": "[identify] step 1/6: load"}
+{"t": 0.0, "line": "[identify]   folder      /home/emilio/Documents/hackaton/hrafm/raw_meteorite2"}
+{"t": 0.0, "line": "[identify]   slices      17  frame sizes {'222x208': 17}"}
+{"t": 0.01, "line": "[identify]   library     library/polyhex/*.xyz,library/biaryl/*_flat.xyz,library/biaryl_ads/*.xyz  (2301 candidates)"}
+{"t": 0.01, "line": "[identify]   done in 0.0 s"}
+{"t": 0.01, "line": "[identify] step 2/6: score frameworks (PPAFM simulation of every candidate, correlation over scale, rotation, mirror, shift)"}
+{"t": 0.82, "line": "  \u2502 config {'mask_labels': True, 'linear': True, 'lock_xy': False, 'sign': 'abs'} tip {'klat': 0.25, 'qscale': 1.0, 'amp': 1.0, 'blur': 1.5}"}
+{"t": 2.84, "line": "  \u2502 2301 candidates, scales [0.1364]"}
+{"t": 34.27, "line": "  \u2502   100/2301  31s"}
+{"t": 66.25, "line": "  \u2502   200/2301  63s"}
+{"t": 98.23, "line": "  \u2502   300/2301  95s"}
+{"t": 130.72, "line": "  \u2502   400/2301  128s"}
+{"t": 163.12, "line": "  \u2502   500/2301  160s"}
+{"t": 195.74, "line": "  \u2502   600/2301  193s"}
+{"t": 228.33, "line": "  \u2502   700/2301  225s"}
+{"t": 261.02, "line": "  \u2502   800/2301  258s"}
+{"t": 293.43, "line": "  \u2502   900/2301  290s"}
+{"t": 325.81, "line": "  \u2502   1000/2301  323s"}
+{"t": 358.36, "line": "  \u2502   1100/2301  355s"}
+{"t": 390.38, "line": "  \u2502   1200/2301  387s"}
+{"t": 423.16, "line": "  \u2502   1300/2301  420s"}
+{"t": 456.4, "line": "  \u2502   1400/2301  453s"}
+{"t": 489.88, "line": "  \u2502   1500/2301  487s"}
+{"t": 523.56, "line": "  \u2502   1600/2301  521s"}
+{"t": 557.81, "line": "  \u2502   1700/2301  555s"}
+{"t": 589.82, "line": "  \u2502   1800/2301  587s"}
+{"t": 622.59, "line": "  \u2502   1900/2301  620s"}
+{"t": 655.82, "line": "  \u2502   2000/2301  653s"}
+{"t": 689.32, "line": "  \u2502   2100/2301  686s"}
+{"t": 722.97, "line": "  \u2502   2200/2301  720s"}
+{"t": 757.19, "line": "  \u2502   2300/2301  754s"}
+{"t": 880.72, "line": "  \u2502 TOP 10 (name, stage-2 score, dist, px, angle, mirror, stage-1 z)"}
+{"t": 880.72, "line": "  \u2502   poly7_0018.xyz         0.5948 d=5.4 px=0.1364 ang=114 mir=False z1=2.5"}
+{"t": 880.72, "line": "  \u2502   bi_0076_flat.xyz       0.5887 d=5.6 px=0.1364 ang=54 mir=False z1=3.0"}
+{"t": 880.72, "line": "  \u2502   bi_0062_flat.xyz       0.5868 d=5.6 px=0.1364 ang=234 mir=True z1=2.9"}
+{"t": 880.72, "line": "  \u2502   bi_0076_ads.xyz        0.5804 d=5.6 px=0.1364 ang=54 mir=False z1=2.8"}
+{"t": 880.72, "line": "  \u2502   poly8_0667.xyz         0.5798 d=5.4 px=0.1364 ang=201 mir=True z1=2.7"}
+{"t": 880.72, "line": "  \u2502   poly8_0665.xyz         0.5784 d=5.4 px=0.1364 ang=195 mir=True z1=2.3"}
+{"t": 880.72, "line": "  \u2502   bi_0003_flat.xyz       0.5781 d=5.6 px=0.1364 ang=63 mir=True z1=2.6"}
+{"t": 880.72, "line": "  \u2502   poly8_0092.xyz         0.5758 d=5.4 px=0.1364 ang=105 mir=False z1=2.3"}
+{"t": 880.72, "line": "  \u2502   bi_0008_flat.xyz       0.5740 d=5.6 px=0.1364 ang=66 mir=True z1=2.3"}
+{"t": 880.72, "line": "  \u2502   bi_0062_ads.xyz        0.5735 d=5.6 px=0.1364 ang=234 mir=True z1=2.5"}
+{"t": 881.13, "line": "[identify]   done in 881.1 s"}
+{"t": 881.13, "line": "[identify] step 3/6: rank"}
+{"t": 881.13, "line": "[identify]   #1 bi_0076_flat             C30H20     0.584"}
+{"t": 881.13, "line": "[identify]   #2 bi_0062_flat             C29H20     0.582"}
+{"t": 881.13, "line": "[identify]   #3 poly8_0667               C34H20     0.571"}
+{"t": 881.13, "line": "[identify]   margin +0.002  z 2.9  P(correct) 0.16  -> low confidence"}
+{"t": 881.13, "line": "[identify]   done in 0.0 s"}
+{"t": 881.13, "line": "[identify] step 4/6: side groups: skipped (use --sidegroups)"}
+{"t": 881.13, "line": "[identify]   done in 0.0 s"}
+{"t": 881.13, "line": "[identify] step 5/6: real vs simulated slices"}
+{"t": 883.24, "line": "  \u2502 saved /home/emilio/Documents/hackaton/afm14/runs/identify/raw_meteorite2/sbs_top1.png"}
+{"t": 886.02, "line": "  \u2502 saved /home/emilio/Documents/hackaton/afm14/runs/identify/raw_meteorite2/sbs_rank10.png"}
+{"t": 886.51, "line": "[identify]   done in 5.4 s"}
+{"t": 886.51, "line": "[identify] step 6/6: report"}
+{"t": 886.59, "line": "[identify]   done in 0.1 s"}
+{"t": 886.59, "line": "[identify] report: /home/emilio/Documents/hackaton/afm14/runs/identify/raw_meteorite2/report.html"}

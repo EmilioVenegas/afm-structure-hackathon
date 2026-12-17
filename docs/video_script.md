@@ -1,6 +1,6 @@
 # CLI demo video script, challenge 1.4
 
-78 seconds, silent video `video/demo_silent.mp4` (timestamps and shots in `video/timeline.md`). About 190 words at a normal pace. Record narration to these timestamps.
+98 seconds, silent video `video/demo_silent.mp4` (timestamps and shots in `video/timeline.md`). About 250 words at a normal pace. Record narration to these timestamps.
 
 ---
 
@@ -28,7 +28,15 @@
 
 "That gain is far above the 0.09 needed to call a side group present, so the program reports one. It cannot yet say which group it is."
 
-**1:12–1:18: Outro** *(end card)*
+**1:12–1:22: Another sample** *(meteorite: real vs simulated slices)*
+
+"The same command on a meteorite sample, seventeen images. Real slices on top, the simulation of the best candidate below. This time the match is poor."
+
+**1:22–1:32: The honest answer** *(low-confidence verdict)*
+
+"The top two candidates are separated by only 0.002, so the chance of being right is just 16 percent. The program flags low confidence and does not commit to an answer."
+
+**1:32–1:38: Outro** *(end card)*
 
 "Team 6, challenge 1.4. Everything is in the repository, behind one command."
 
@@ -36,4 +44,4 @@
 
 ## Recording notes
 - Required on screen at some point: Team 6, Emilio Alonso Venegas Hernandez, challenge 1.4, and the repo URL (end card).
-- The 0.42 and 0.76 scores and the 93 percent come from the real runs of `identify.py` on TS332 and TS270.
+- The 0.42 and 0.76 scores and the 93 percent come from the real runs of `identify.py` on TS332 and TS270; the 0.002 and 16 percent from `identify.py raw_meteorite2 --library all --scales 0.1364`.
