@@ -11,12 +11,14 @@ from rdkit.Chem import Draw
 HERE = os.path.dirname(os.path.abspath(__file__))
 AFM = os.path.abspath(os.path.join(HERE, '..', '..', 'afm14'))
 INK, MUTED, GREEN, AMBER, GRAY, LINE = '#1f2328', '#656d76', '#1a7f37', '#bf8700', '#afb8c1', '#d0d7de'
-RUN = lambda t: os.path.join(AFM, 'runs', 'identify', t if t.startswith('raw_') else f'cpt_CPT_{t}')   # t: CPT tag (TS270) or a full folder name (raw_meteorite2)
+RUN = lambda t: os.path.join(AFM, 'runs', 'identify', f'cpt_CPT_{t}' if t.startswith('TS') else t)   # t: CPT tag (TS270) or a full folder name (raw_meteorite2, TOAT_exp)
 plt.rcParams['font.family'] = 'DejaVu Sans'
 
 
 def mol_image(smiles, size=900):
     m = Chem.MolFromSmiles(smiles)
+    for a in m.GetAtoms():                      # bond perception from xyz can leave +/- charges on open-shell frameworks; draw the skeleton only
+        a.SetFormalCharge(0); a.SetNoImplicit(False)
     o = Draw.MolDrawOptions(); o.bondLineWidth = 4; o.padding = 0.08; o.setBackgroundColour((1, 1, 1, 1))
     d = Draw.rdMolDraw2D.MolDraw2DCairo(size, size); d.SetDrawOptions(o); d.DrawMolecule(m); d.FinishDrawing()
     import io; from PIL import Image
@@ -85,6 +87,8 @@ def sbs_first_slice(t='TS332'):
     scorer = os.environ.get('SCORER_PY', os.path.expanduser('~/Documents/hackaton/Graph-AFM/.venv/bin/python'))
     g = json.load(open(os.path.join(RUN(t), 'report.json')))['sidegroup']
     folder = os.path.join(AFM, '..', 'hrafm', f'cpt_CPT_{t}')
+    if all(os.path.exists(os.path.join(HERE, 'figs', f'sbs_{k}_{t}.png')) for k in ('bare', 'group')) and not os.environ.get('REGEN_SBS'):
+        return   # needs the GPU: reuse the panels unless REGEN_SBS=1
     for tag, name, title in (('bare', g['core'] + '__H.xyz', f'Bare framework   score {g["bare_score"]:.2f}'),
                              ('group', g['best_variant'] + '.xyz', f'With a side group   score {g["best_score"]:.2f}')):
         subprocess.run([scorer, 'sidebyside.py', folder, os.path.join(RUN(t), 'sg.json'), name, os.path.join(HERE, 'figs', f'sbs_{tag}_{t}.png'),
@@ -93,9 +97,9 @@ def sbs_first_slice(t='TS332'):
 
 def main():
     os.makedirs(os.path.join(HERE, 'figs'), exist_ok=True)
-    for t in ('TS270', 'raw_meteorite2'):
+    for t in ('TS270', 'raw_meteorite2', 'TOAT_exp'):
         shutil.copy(os.path.join(RUN(t), 'sbs_top1.png'), os.path.join(HERE, 'figs', f'sbs_top1_{t}.png'))
-    verdict('TS270'); verdict('raw_meteorite2'); sidegroup('TS332'); sbs_first_slice('TS332')
+    verdict('TS270'); verdict('raw_meteorite2'); verdict('TOAT_exp'); sidegroup('TS332'); sbs_first_slice('TS332')
 
 
 if __name__ == '__main__':

@@ -1,0 +1,46 @@
+{"t": 0.0, "line": "[identify] step 1/6: load"}
+{"t": 0.0, "line": "[identify]   folder      /home/emilio/Documents/hackaton/hrafm/TOAT_exp"}
+{"t": 0.0, "line": "[identify]   slices      10  frame sizes {'206x199': 10}"}
+{"t": 0.01, "line": "[identify]   library     library/polyhex/*.xyz  (1101 candidates)"}
+{"t": 0.01, "line": "[identify]   done in 0.0 s"}
+{"t": 0.01, "line": "[identify] step 2/6: score frameworks (PPAFM simulation of every candidate, correlation over scale, rotation, mirror, shift)"}
+{"t": 0.87, "line": "  \u2502 config {'mask_labels': True, 'linear': True, 'lock_xy': False, 'sign': 'abs'} tip {'klat': 0.25, 'qscale': 1.0, 'amp': 1.0, 'blur': 1.5}"}
+{"t": 1.02, "line": "  \u2502 1101 candidates, scales [0.11, 0.12, 0.13, 0.14]"}
+{"t": 106.63, "line": "  \u2502   100/1101  105s"}
+{"t": 212.76, "line": "  \u2502   200/1101  212s"}
+{"t": 318.86, "line": "  \u2502   300/1101  318s"}
+{"t": 425.51, "line": "  \u2502   400/1101  424s"}
+{"t": 532.04, "line": "  \u2502   500/1101  531s"}
+{"t": 638.91, "line": "  \u2502   600/1101  638s"}
+{"t": 745.89, "line": "  \u2502   700/1101  745s"}
+{"t": 852.97, "line": "  \u2502   800/1101  852s"}
+{"t": 959.8, "line": "  \u2502   900/1101  959s"}
+{"t": 1066.54, "line": "  \u2502   1000/1101  1065s"}
+{"t": 1173.23, "line": "  \u2502   1100/1101  1172s"}
+{"t": 1643.49, "line": "  \u2502 TOP 10 (name, stage-2 score, dist, px, angle, mirror, stage-1 z)"}
+{"t": 1643.49, "line": "  \u2502   poly6_0017.xyz         0.7869 d=4.8 px=0.11 ang=69 mir=False z1=5.3"}
+{"t": 1643.49, "line": "  \u2502   poly6_0024.xyz         0.6705 d=4.8 px=0.11 ang=309 mir=False z1=3.6"}
+{"t": 1643.49, "line": "  \u2502   poly6_0027.xyz         0.6703 d=4.8 px=0.11 ang=69 mir=True z1=3.6"}
+{"t": 1643.49, "line": "  \u2502   poly7_0259.xyz         0.6411 d=5.0 px=0.11 ang=189 mir=False z1=3.2"}
+{"t": 1643.49, "line": "  \u2502   poly8_1046.xyz         0.6411 d=5.0 px=0.11 ang=189 mir=False z1=3.2"}
+{"t": 1643.49, "line": "  \u2502   poly8_0957.xyz         0.6357 d=5.0 px=0.11 ang=69 mir=True z1=3.1"}
+{"t": 1643.49, "line": "  \u2502   poly7_0240.xyz         0.6357 d=5.0 px=0.11 ang=69 mir=True z1=3.1"}
+{"t": 1643.49, "line": "  \u2502   poly7_0243.xyz         0.6357 d=5.0 px=0.11 ang=69 mir=True z1=3.1"}
+{"t": 1643.49, "line": "  \u2502   poly7_0023.xyz         0.6278 d=5.0 px=0.11 ang=309 mir=True z1=3.0"}
+{"t": 1643.49, "line": "  \u2502   poly7_0238.xyz         0.6257 d=5.0 px=0.11 ang=69 mir=True z1=3.0"}
+{"t": 1643.83, "line": "[identify]   done in 1643.8 s"}
+{"t": 1643.83, "line": "[identify] step 3/6: rank"}
+{"t": 1643.84, "line": "[identify]   #1 poly6_0017               C22H12     0.777"}
+{"t": 1643.84, "line": "[identify]   #2 poly6_0024               C24H14     0.664"}
+{"t": 1643.84, "line": "[identify]   #3 poly6_0027               C24H14     0.661"}
+{"t": 1643.84, "line": "[identify]   margin +0.113  z 5.6  P(correct) 0.95  -> ACCEPT"}
+{"t": 1643.84, "line": "[identify]   done in 0.0 s"}
+{"t": 1643.84, "line": "[identify] step 4/6: side groups: skipped (use --sidegroups)"}
+{"t": 1643.84, "line": "[identify]   done in 0.0 s"}
+{"t": 1643.84, "line": "[identify] step 5/6: real vs simulated slices"}
+{"t": 1645.76, "line": "  \u2502 saved /home/emilio/Documents/hackaton/afm14/runs/identify/TOAT_exp/sbs_top1.png"}
+{"t": 1648.44, "line": "  \u2502 saved /home/emilio/Documents/hackaton/afm14/runs/identify/TOAT_exp/sbs_rank10.png"}
+{"t": 1648.92, "line": "[identify]   done in 5.1 s"}
+{"t": 1648.92, "line": "[identify] step 6/6: report"}
+{"t": 1648.99, "line": "[identify]   done in 0.1 s"}
+{"t": 1648.99, "line": "[identify] report: /home/emilio/Documents/hackaton/afm14/runs/identify/TOAT_exp/report.html"}
