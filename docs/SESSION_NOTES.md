@@ -68,3 +68,12 @@
 - Hard-mode so far: in 20/20 done, 0 accepted, 15 top-1, margins 0.001-0.089; ood 15/20, 0 accepted, margins <=0.045 (z up to 5.4).
 - Laptop queue after pitch: sg_null (clean) -> tipfit.sh -> run_h1.sh -> run_scalecheck.sh.
 - 00:20 Hard-mode DONE (40/40; trial 0 re-scored on Colab gives identical top/margin/z to the laptop): in 20: 0 accepted, 15 top-1, margins 0.001-0.089, z 2.6-4.3. ood 20: 1 ACCEPTED (trial 37: truth CID 100250 = C20H11F fluoro-PAH, top poly6_0016 C22H12, margin 0.091, z 5.5, px at grid edge 0.155). Totals for the 0.07/4 rule: wrong accepts 1/32 (0/12 clean + 1/20 hard), true accepts 8/12 clean, 0/20 hard. A 0.10 margin would have excluded it (clean true 6/12) but is chosen after seeing the data: report as such. TS270 (+0.102) passes either; TS267 (+0.089) only the 0.07 rule. Summary file afm14/runs/hard_summary.json.
+
+## 17 Dec ~06:30: ALL EXPERIMENTS DONE, write-up final (commit 528976b)
+- Colab session stopped (balance 579.94 CU).
+- Side-group hard-mode calibration: group 8/16 exact (group 9, site 13); null max gain +0.089 -> rule "gain > 0.09". TS332 gain +0.32..0.36 passes.
+- Tip-setting scan: no setting helps held-out molecules (best +0.004, worst -0.060); qscale/amp no effect (neutral library). Defaults kept.
+- Scale checks: TS270/TS267 best px stays 0.14 with 0.13-0.16 (margins unchanged, z 4.9). TS332 variants best 0.11 inside 0.09-0.14; bare cores prefer 0.14.
+- H1: best of 2,610 C37H26O molecules 0.557 (above earlier 0.507), margin +0.037, z 5.0 -> abstain; authors' proposal variants rank 25/2616 (0.493).
+- approach.html (5-line TL;DR, brief mapping, 7.2 hard mode, 7.7 mixtures+side groups, 7.8 negative results, 8 limits, code map), summary_draft.md (~1,050 words), video_script.md, README, results/*.json all updated.
+- Remaining: user items only (Google Doc, video, Miro). Deadline Fri 18 Dec 05:59 CET.
