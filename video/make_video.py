@@ -37,7 +37,7 @@ SHOTS = [
     (82, 92, 'still', FIG('verdict_raw_meteorite2.png'), 'Meteorite sample: the program does not commit to an answer', 'Meteorite'),
     (92, 102, 'still', FIG('sbs_top1_TOAT_exp.png'), 'Another sample, TOAT_exp: 6 of its 10 images (top) and the simulated images of the best candidate (bottom)', 'TOAT'),
     (102, 112, 'still', FIG('verdict_TOAT_exp.png'), 'TOAT_exp: the program accepts its answer', 'TOAT'),
-    (112, 118, 'card', ['identify.py', 'Team 6 · Emilio Alonso Venegas Hernandez · INM Saarbrücken', 'github.com/EmilioVenegas/afm-structure-hackathon'], None, 'Outro'),
+    (112, 118, 'card', ['Challenge 1.4: molecular structure from NC-AFM', 'Team 6 · Emilio Alonso Venegas Hernandez · INM Saarbrücken', 'github.com/EmilioVenegas/afm-structure-hackathon'], None, 'Outro'),
 ]
 DUR = SHOTS[-1][1]
 

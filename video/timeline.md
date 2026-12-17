@@ -18,7 +18,7 @@ Record narration to these timestamps; mux with
 | 82–92 | still: `video/figs/verdict_raw_meteorite2.png` | Meteorite sample: the program does not commit to an answer | Meteorite |
 | 92–102 | still: `video/figs/sbs_top1_TOAT_exp.png` | Another sample, TOAT_exp: 6 of its 10 images (top) and the simulated images of the best candidate (bottom) | TOAT |
 | 102–112 | still: `video/figs/verdict_TOAT_exp.png` | TOAT_exp: the program accepts its answer | TOAT |
-| 112–118 | card: `identify.py` | – | Outro |
+| 112–118 | card: `Challenge 1.4: molecular structure from NC-AFM` (new version: `end_card.png`) | – | Outro |
 
 The terminal shot replays the real log of `identify.py cpt_CPT_TS270 --sidegroups` (`events_TS270.jsonl`), time-compressed.
 Rebuild with `~/.conda/envs/omtra/bin/python video/make_video.py` (regenerates `figs/` first).
