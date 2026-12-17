@@ -12,6 +12,15 @@ rank, and abstain unless the margin and z-score pass a rule calibrated on simula
 | TOAT_exp (later identified as TOAT) | 6-ring triangle = TOAT's framework | +0.113 / 5.7 | skeleton correct; heteroatoms first but by +0.02 |
 | meteorite1, meteorite2 (paper molecules 13, 6) | none at the true pixel size (raw files) | +0.003, +0.002 | abstain |
 | meteorite0 | no consistent frame size | n/a | no result |
+| meteorite1 with its measured formula C37H26O | best of 2,610 generated molecules | +0.037 / 5.0 | abstain |
+| TS270, TS267 (CPT pitch mixture) | same 7-ring C26H14 framework | +0.102, +0.089 / 4.9 | accept |
+| TS332 (CPT pitch mixture) | side group above the ring plane, score gain +0.32 to +0.36 | framework +0.005 | group present; type, site, framework open |
+| TS280, TS306, TS518 (CPT) | best frameworks | +0.068, +0.010, +0.018 | abstain |
+
+Calibration: the rule accepted 8/12 true and 0/12 wrong answers on clean simulations, and 0/20 true and 1/20 wrong answers
+with a perturbed simulator (1 wrong accept in 32 truth-absent trials overall). Side groups: 16/16 right group and site on clean
+simulations; with perturbed physics a wrong group gains up to +0.089, so a group is called present only above +0.09.
+Summaries are in `results/`.
 
 The earlier end-to-end network (Graph-AFM, fine-tuned) scored at chance on real PTCDA and was dropped. Free mutation search
 overfit (reached a higher score than the true PTCDA with an invented molecule). See the page for these and the other limits.
@@ -22,7 +31,10 @@ overfit (reached a higher score than the true PTCDA with an invented molecule). 
 - `afm14/sim_recovery.py` and `afm14/hard_recovery.py` run the calibration trials (`select_ood.py` picks out-of-library truths).
 - `afm14/run_ablation*.sh`, `summarize_ablation.py`, `run_unknowns.sh` reproduce the tables; `make_overlay.py` makes the figures.
 - `afm14/rawdata.py` builds label-free stacks from the paper's raw NetCDF scans; `formula_filter.py`, `footprint.py`, `build_biaryl.py`, `build_toat.py`, `build_expert.py`, `analyze_runs.py` are the later candidate tools and summary.
-- `afm14/cluster/` stages and submits jobs to the Saarland HTCondor cluster (unused: SSH was blocked).
+- `afm14/cpt_prep.py`, `run_pitch.sh`, `pitch_eval.py`: pitch-mixture stacks, framework and side-group ranking, summary.
+- `afm14/sidegroups.py` (side-group variants, RDKit + MMFF) and `sg_recovery.py <n> group|null [seed] [hard]` (side-group calibration).
+- `afm14/formula_iso.py`: candidates with an exact formula; `tipfit.sh` + `tipfit_eval.py`: tip-setting scan.
+- `afm14/cluster/`: Colab scripts (`colab_prep.sh`, runners, check) used for the hard-mode calibrations; the HTCondor scripts were unused (SSH blocked).
 - `afm14/evalgraph.py`, `finetune.py`, `realdata.py`, `mutate_search.py`, `abs_test.py`, `ringspacing.py`: the failed or superseded attempts, kept for the record.
 - `patches/` fixes to Graph-AFM (CPU peak finding); `colab_setup.sh` sets up Colab.
 
@@ -37,7 +49,9 @@ cd ../afm14 && python candidates.py 8 && python dedup_library.py
 python rank_candidates.py TOAT_exp "library/polyhex/*.xyz" runs/final_TOAT_exp.json --cfg old --mask 1 --linear 1 --scales 0.07,0.09,0.11,0.13,0.16,0.20
 python sim_recovery.py 12 250            # truth present;  add `leave_out` for the wrong-answer distribution
 # hard mode needs runs/planar_cache.json (written by the first `python finetune.py` run, or recompute z-extents of Molecules/train/*.xyz)
-python select_ood.py && python hard_recovery.py 20 20 250   # select_ood.py needs RDKit
+python select_ood.py && python hard_recovery.py gen 20 20 250   # select_ood.py needs RDKit
+for t in $(seq 0 39); do python hard_recovery.py score $t; done && python hard_recovery.py collect
+python cpt_prep.py && ./run_pitch.sh && python3 pitch_eval.py   # pitch mixture + side groups (RDKit python in sg_recovery: RDKIT_PY)
 ```
 The organisers' image data and the Graph-AFM molecule database (133 MB, downloaded by `colab_setup.sh`) are not in this repo.
 The Colab recipe for the abandoned fine-tune is in `colab_setup.sh`.
