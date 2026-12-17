@@ -138,6 +138,7 @@
   <a href="#s76">7.6 Raw NetCDF &amp; meteorites</a>
   <a href="#s77">7.7 Mixtures &amp; side groups</a>
   <a href="#s78">7.8 What did not help</a>
+  <a href="#s79">7.9 Proposals + confidence</a>
   <a href="#s8">8. Limits &amp; next steps</a>
   <a href="#s9">9. Glossary</a>
   <a href="#s10">10. Code map</a>
@@ -606,6 +607,36 @@ Decision: ACCEPT skeleton if (margin &ge; 0.07 AND z &ge; 4.0); otherwise ABSTAI
   <li><b>Fitting the tip settings to a known molecule.</b> We scored the three known molecules with nine tip settings: lateral CO stiffness 0.15 / 0.25 / 0.40 N/m, tip charge off / normal / doubled, oscillation amplitude 0.5 / 1 / 2 &Aring;, simulated blur 1.0 / 1.5 / 2.5 px. Choosing the best setting on one molecule and checking the other two never helped: the changes on the held-out molecules were +0.004 at best and down to &minus;0.060. Tip charge and amplitude had no measurable effect (our candidate molecules carry no charges in the simulation, so tip charge cannot act). The default settings stay.</li>
   <li><b>Molecules that fit a measured formula.</b> For meteorite1 we generated 2,610 molecules with exactly the formula C<sub>37</sub>H<sub>26</sub>O (ring chains with one CHO, OH or OCH<sub>3</sub> and up to three methyls; <code>formula_iso.py</code>) and scored them on the raw stack at the true pixel size. The best reaches 0.557, higher than any earlier family (0.507), but its margin is +0.037, so the rule rejects it. The flattened versions of the authors' molecule-13 proposal rank 25th of 2,616 (0.493). The proposal's partly saturated aldehyde unit is not among our building blocks, so the best possible similarity to it is 0.44 (Morgan Tanimoto); the top ten hits reach 0.22&ndash;0.39. Meteorite1 stays rejected.</li>
 </ul>
+
+<h3 id="s79">7.9 Proposed structure for every sample, with a confidence</h3>
+<p>The brief asks for candidate structures with a statistical confidence, so we give a proposal for every sample, including those the acceptance rule rejects. The confidence is the estimated probability that the top candidate is the right molecule, from a logistic fit of "top candidate correct" against margin over all 64 calibration trials (24 clean, 40 hard mode). Half of those trials had the true molecule missing, so the number assumes even odds that the answer is in the candidate list; for samples where that is unlikely (the meteorites) the real probability is lower. Observed hit rates per margin range: 6/32 below 0.02, 8/16 at 0.02&ndash;0.05, 5/7 at 0.05&ndash;0.08, 8/9 above 0.08. The fitted curve gives 0.15 at margin 0, 0.49 at 0.04, 0.77 at 0.07 and 0.92 at 0.10. The side-group probability comes from the same kind of fit over the 32 hard-mode side-group trials. Ranking and margins use first-pass scores, which is what the calibration uses, so some top candidates differ from the refined second-pass order in &sect;7.3 and &sect;7.6. Rows marked * compare chemistry or halogen variants on a fixed framework, a setting the calibration did not cover, so their probabilities are only indicative. Full list with SMILES, scores and the second and third candidates: <code>results/proposals.json</code> (written by <code>afm14/proposals.py</code>).</p>
+<table>
+  <tr><th>Sample</th><th>Proposed structure (top candidate)</th><th>Margin</th><th>P(correct)</th><th>Side group</th><th>Rule</th></tr>
+  <tr><td>TOAT_exp</td><td><code>poly6_0017</code> C22H12<br><span class="sub">c1cc2cc3cc[cH-]c4cc5cccc6cc(c1)c2c(c34)[c+]65</span></td><td>+0.113</td><td>0.95</td><td>&ndash;</td><td><span class="ok">accept</span></td></tr>
+  <tr><td>TOAT_exp chemistry</td><td><code>TOAT_truth_N_3CO</code> C21H9NO3<br><span class="sub">O=c1c2cccc3c(=O)c4cccc5c(=O)c6cccc1c6n(c23)c45</span></td><td>+0.026</td><td>0.34*</td><td>&ndash;</td><td>low confidence</td></tr>
+  <tr><td>TOAT-Cl-2Br</td><td><code>TOATX_3Br</code> C21H6Br3NO3<br><span class="sub">O=c1c2cc(Br)cc3c(=O)c4cc(Br)cc5c(=O)c6cc(Br)cc1c6n(c23)c45</span></td><td>+0.012</td><td>0.22*</td><td>&ndash;</td><td>low confidence</td></tr>
+  <tr><td>CPT TS270</td><td><code>poly7_0266</code> C26H14<br><span class="sub">c1ccc2c(c1)c1cccc3c4cccc5ccc6ccc2c(c13)c6c54</span></td><td>+0.102</td><td>0.93</td><td>none (gain -0.003, P 0.14)</td><td><span class="ok">accept</span></td></tr>
+  <tr><td>CPT TS267</td><td><code>poly7_0266</code> C26H14<br><span class="sub">c1ccc2c(c1)c1cccc3c4cccc5ccc6ccc2c(c13)c6c54</span></td><td>+0.089</td><td>0.88</td><td>none (gain +0.010, P 0.20)</td><td><span class="ok">accept</span></td></tr>
+  <tr><td>CPT TS280</td><td><code>poly6_0080</code> C24H14<br><span class="sub">c1ccc2c(c1)c1cccc3c4ccccc4c4cccc2c4c13</span></td><td>+0.068</td><td>0.76</td><td>none (gain +0.002, P 0.16)</td><td>low confidence</td></tr>
+  <tr><td>CPT TS518</td><td><code>poly6_0065</code> C22H12<br><span class="sub">c1cc2ccc3ccc4ccc5cccc6c(c1)c2c3c4c56</span></td><td>+0.018</td><td>0.28</td><td>none (gain +0.029, P 0.35)</td><td>low confidence</td></tr>
+  <tr><td>CPT TS306</td><td><code>poly8_0965</code> C30H14<br><span class="sub">c1cc2ccc3cc4ccc5ccc6ccc7ccc8c(c1)c2c3c1c4c5c6c7c81</span></td><td>+0.010</td><td>0.21</td><td>none (gain +0.005, P 0.18)</td><td>low confidence</td></tr>
+  <tr><td>CPT TS332</td><td><code>poly8_0249</code> C34H20<br><span class="sub">c1ccc2cc3cc4c(ccc5ccc6cc7ccc8ccccc8c7cc6c54)cc3cc2c1</span></td><td>+0.005</td><td>0.18</td><td>present (best fit OCH3, ethyl within 0.002; type and site unresolved; gain +0.343, P &gt; 0.99)</td><td>low confidence</td></tr>
+  <tr><td>meteorite0</td><td><code>bi_0035_flat</code> C27H18<br><span class="sub">c1ccc2c(c1)Cc1cc(-c3ccc4c(ccc5ccccc54)c3)ccc1-2</span></td><td>+0.017</td><td>0.27</td><td>&ndash;</td><td>low confidence</td></tr>
+  <tr><td>meteorite1</td><td><code>iso_0417</code> C37H26O<br><span class="sub">Cc1cc(-c2cccc(-c3ccc4ccc5cccc6ccc3c4c56)c2)c2c(C)c(C=O)cc3c2c1CC3</span></td><td>+0.037</td><td>0.46</td><td>&ndash;</td><td>low confidence</td></tr>
+  <tr><td>meteorite2</td><td><code>bi_0076_flat</code> C30H20<br><span class="sub">c1ccc(-c2ccc(-c3ccc4c(ccc5ccccc54)c3)c3ccccc23)cc1</span></td><td>+0.002</td><td>0.16</td><td>&ndash;</td><td>low confidence</td></tr>
+</table>
+<figure><img src="img/proposals_TOAT_exp.png" alt="Top proposals for TOAT_exp"><figcaption><b>TOAT_exp:</b> three best distinct candidates (framework library (1,044 polyhexes)).</figcaption></figure>
+<figure><img src="img/proposals_TOAT_exp_chemistry.png" alt="Top proposals for TOAT_exp chemistry"><figcaption><b>TOAT_exp chemistry:</b> three best distinct candidates (11 chemistry variants on the TOAT framework).</figcaption></figure>
+<figure><img src="img/proposals_TOAT_Cl_2Br.png" alt="Top proposals for TOAT-Cl-2Br"><figcaption><b>TOAT-Cl-2Br:</b> three best distinct candidates (halogen variants on the TOAT framework).</figcaption></figure>
+<figure><img src="img/proposals_CPT_TS270.png" alt="Top proposals for CPT TS270"><figcaption><b>CPT TS270:</b> three best distinct candidates (framework library + side groups).</figcaption></figure>
+<figure><img src="img/proposals_CPT_TS267.png" alt="Top proposals for CPT TS267"><figcaption><b>CPT TS267:</b> three best distinct candidates (framework library + side groups).</figcaption></figure>
+<figure><img src="img/proposals_CPT_TS280.png" alt="Top proposals for CPT TS280"><figcaption><b>CPT TS280:</b> three best distinct candidates (framework library + side groups).</figcaption></figure>
+<figure><img src="img/proposals_CPT_TS518.png" alt="Top proposals for CPT TS518"><figcaption><b>CPT TS518:</b> three best distinct candidates (framework library + side groups).</figcaption></figure>
+<figure><img src="img/proposals_CPT_TS306.png" alt="Top proposals for CPT TS306"><figcaption><b>CPT TS306:</b> three best distinct candidates (framework library + side groups).</figcaption></figure>
+<figure><img src="img/proposals_CPT_TS332.png" alt="Top proposals for CPT TS332"><figcaption><b>CPT TS332:</b> three best distinct candidates (framework library + side groups); last panel: best side-group variant.</figcaption></figure>
+<figure><img src="img/proposals_meteorite0.png" alt="Top proposals for meteorite0"><figcaption><b>meteorite0:</b> three best distinct candidates (raw stack, true px; polyhex + ring chains).</figcaption></figure>
+<figure><img src="img/proposals_meteorite1.png" alt="Top proposals for meteorite1"><figcaption><b>meteorite1:</b> three best distinct candidates (raw stack, true px; polyhex + chains + proposals + 2,610 C37H26O).</figcaption></figure>
+<figure><img src="img/proposals_meteorite2.png" alt="Top proposals for meteorite2"><figcaption><b>meteorite2:</b> three best distinct candidates (raw stack, true px; polyhex + chains + proposals).</figcaption></figure>
 
 <h2 id="s8">8. Limits &amp; next steps</h2>
 <ul>

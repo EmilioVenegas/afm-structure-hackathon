@@ -1,0 +1,1 @@
+{"w": [-1.7185464466520612, 4.181698005285913], "note": "p(top-1 correct)=sigmoid(w0+w1*10*margin); fit on 64 calibration trials (24 clean, 40 hard), half with truth absent"}

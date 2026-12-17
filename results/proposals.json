@@ -1,0 +1,500 @@
+{
+ "confidence_model": {
+  "w": [
+   -1.7185464466520612,
+   4.181698005285913
+  ],
+  "sidegroup_w": [
+   -1.73512315110355,
+   3.790589055745345
+  ]
+ },
+ "samples": {
+  "TOAT_exp": {
+   "sample": "TOAT_exp",
+   "library": "framework library (1,044 polyhexes)",
+   "margin": 0.113436758518219,
+   "p_correct": 0.9536924498366065,
+   "accept": true,
+   "candidates": [
+    {
+     "rank": 1,
+     "name": "poly6_0017",
+     "score": 0.7769613265991211,
+     "px": 0.11,
+     "smiles": "c1cc2cc3cc[cH-]c4cc5cccc6cc(c1)c2c(c34)[c+]65",
+     "formula": "C22H12",
+     "gap_to_top": 0.0
+    },
+    {
+     "rank": 2,
+     "name": "poly6_0024",
+     "score": 0.6635245680809021,
+     "px": 0.11,
+     "smiles": "c1ccc2c(c1)cc1ccc3cccc4c5ccccc5c2c1c34",
+     "formula": "C24H14",
+     "gap_to_top": 0.113436758518219
+    },
+    {
+     "rank": 3,
+     "name": "poly6_0027",
+     "score": 0.6613094210624695,
+     "px": 0.11,
+     "smiles": "c1ccc2c(c1)cc1cccc3c4cccc5cccc(c54)c2c13",
+     "formula": "C24H14",
+     "gap_to_top": 0.11565190553665161
+    }
+   ],
+   "image": "img/proposals_TOAT_exp.png"
+  },
+  "TOAT_exp chemistry": {
+   "sample": "TOAT_exp chemistry",
+   "library": "11 chemistry variants on the TOAT framework",
+   "margin": 0.02560865879058838,
+   "p_correct": 0.3435148632010812,
+   "accept": false,
+   "candidates": [
+    {
+     "rank": 1,
+     "name": "TOAT_truth_N_3CO",
+     "score": 0.8495329022407532,
+     "px": 0.11,
+     "smiles": "O=c1c2cccc3c(=O)c4cccc5c(=O)c6cccc1c6n(c23)c45",
+     "formula": "C21H9NO3",
+     "gap_to_top": 0.0
+    },
+    {
+     "rank": 2,
+     "name": "N_3NH",
+     "score": 0.8239242434501648,
+     "px": 0.11,
+     "smiles": "c1cc2c3c(c1)Nc1cccc4c1N3c1c(cccc1N4)N2",
+     "formula": "C18H12N4",
+     "gap_to_top": 0.02560865879058838
+    },
+    {
+     "rank": 3,
+     "name": "poly6_0017_hydrocarbon",
+     "score": 0.7769613265991211,
+     "px": 0.11,
+     "smiles": "c1cc2cc3cc[cH-]c4cc5cccc6cc(c1)c2c(c34)[c+]65",
+     "formula": "C22H12",
+     "gap_to_top": 0.07257157564163208
+    }
+   ],
+   "image": "img/proposals_TOAT_exp_chemistry.png"
+  },
+  "TOAT-Cl-2Br": {
+   "sample": "TOAT-Cl-2Br",
+   "library": "halogen variants on the TOAT framework",
+   "margin": 0.011520087718963623,
+   "p_correct": 0.2249915357496015,
+   "accept": false,
+   "candidates": [
+    {
+     "rank": 1,
+     "name": "TOATX_3Br",
+     "score": 0.7959166765213013,
+     "px": 0.11,
+     "smiles": "O=c1c2cc(Br)cc3c(=O)c4cc(Br)cc5c(=O)c6cc(Br)cc1c6n(c23)c45",
+     "formula": "C21H6Br3NO3",
+     "gap_to_top": 0.0
+    },
+    {
+     "rank": 2,
+     "name": "TOATX_3Cl",
+     "score": 0.7843965888023376,
+     "px": 0.11,
+     "smiles": "O=c1c2cc(Cl)cc3c(=O)c4cc(Cl)cc5c(=O)c6cc(Cl)cc1c6n(c23)c45",
+     "formula": "C21H6Cl3NO3",
+     "gap_to_top": 0.011520087718963623
+    },
+    {
+     "rank": 3,
+     "name": "TOATX_2Cl_Br",
+     "score": 0.7417337894439697,
+     "px": 0.11,
+     "smiles": "O=c1c2cc(Cl)cc3c(=O)c4cc(Br)cc5c(=O)c6cc(Cl)cc1c6n(c23)c45",
+     "formula": "C21H6BrCl2NO3",
+     "gap_to_top": 0.05418288707733154
+    }
+   ],
+   "image": "img/proposals_TOAT_Cl_2Br.png"
+  },
+  "meteorite0": {
+   "sample": "meteorite0",
+   "library": "raw stack, true px; polyhex + ring chains",
+   "margin": 0.0171278715133667,
+   "p_correct": 0.26848737534940953,
+   "accept": false,
+   "candidates": [
+    {
+     "rank": 1,
+     "name": "bi_0035_flat",
+     "score": 0.5772477984428406,
+     "px": 0.1355,
+     "smiles": "c1ccc2c(c1)Cc1cc(-c3ccc4c(ccc5ccccc54)c3)ccc1-2",
+     "formula": "C27H18",
+     "gap_to_top": 0.0
+    },
+    {
+     "rank": 2,
+     "name": "bi_0036_flat",
+     "score": 0.5601199269294739,
+     "px": 0.1355,
+     "smiles": "c1ccc2c(c1)Cc1cc(-c3ccc4cc5ccccc5cc4c3)ccc1-2",
+     "formula": "C27H18",
+     "gap_to_top": 0.0171278715133667
+    },
+    {
+     "rank": 3,
+     "name": "bi_0015_flat",
+     "score": 0.5582194924354553,
+     "px": 0.1355,
+     "smiles": "c1ccc(-c2ccc(-c3ccc4c(ccc5ccccc54)c3)cc2)cc1",
+     "formula": "C26H18",
+     "gap_to_top": 0.019028306007385254
+    }
+   ],
+   "image": "img/proposals_meteorite0.png"
+  },
+  "meteorite1": {
+   "sample": "meteorite1",
+   "library": "raw stack, true px; polyhex + chains + proposals + 2,610 C37H26O",
+   "margin": 0.037439703941345215,
+   "p_correct": 0.4618415681161915,
+   "accept": false,
+   "candidates": [
+    {
+     "rank": 1,
+     "name": "iso_0417",
+     "score": 0.5574495196342468,
+     "px": 0.1364,
+     "smiles": "Cc1cc(-c2cccc(-c3ccc4ccc5cccc6ccc3c4c56)c2)c2c(C)c(C=O)cc3c2c1CC3",
+     "formula": "C37H26O",
+     "gap_to_top": 0.0
+    },
+    {
+     "rank": 2,
+     "name": "iso_1091",
+     "score": 0.5200098156929016,
+     "px": 0.1364,
+     "smiles": "COc1cccc2c(-c3cccc(-c4cccc5ccccc45)c3)ccc(-c3cccc4ccccc34)c12",
+     "formula": "C37H26O",
+     "gap_to_top": 0.037439703941345215
+    },
+    {
+     "rank": 3,
+     "name": "bi_0059_flat",
+     "score": 0.5156925916671753,
+     "px": 0.1364,
+     "smiles": "c1ccc2cc3cc(-c4ccc5ccc6ccccc6c5c4)ccc3cc2c1",
+     "formula": "C28H18",
+     "gap_to_top": 0.04175692796707153
+    }
+   ],
+   "image": "img/proposals_meteorite1.png"
+  },
+  "meteorite2": {
+   "sample": "meteorite2",
+   "library": "raw stack, true px; polyhex + chains + proposals",
+   "margin": 0.002088308334350586,
+   "p_correct": 0.16366334323389767,
+   "accept": false,
+   "candidates": [
+    {
+     "rank": 1,
+     "name": "bi_0076_flat",
+     "score": 0.5842989087104797,
+     "px": 0.1364,
+     "smiles": "c1ccc(-c2ccc(-c3ccc4c(ccc5ccccc54)c3)c3ccccc23)cc1",
+     "formula": "C30H20",
+     "gap_to_top": 0.0
+    },
+    {
+     "rank": 2,
+     "name": "bi_0062_flat",
+     "score": 0.5822106003761292,
+     "px": 0.1364,
+     "smiles": "c1ccc(-c2ccc(-c3ccc4c(c3)Cc3ccccc3-4)c3ccccc23)cc1",
+     "formula": "C29H20",
+     "gap_to_top": 0.002088308334350586
+    },
+    {
+     "rank": 3,
+     "name": "poly8_0667",
+     "score": 0.5712040066719055,
+     "px": 0.1364,
+     "smiles": "c1ccc2cc3c(cc2c1)c1ccccc1c1cc2c(ccc4c5ccccc5ccc24)cc31",
+     "formula": "C34H20",
+     "gap_to_top": 0.013094902038574219
+    }
+   ],
+   "image": "img/proposals_meteorite2.png"
+  },
+  "CPT TS270": {
+   "sample": "CPT TS270",
+   "library": "framework library + side groups",
+   "margin": 0.10212129354476929,
+   "p_correct": 0.9276982140337546,
+   "accept": true,
+   "candidates": [
+    {
+     "rank": 1,
+     "name": "poly7_0266",
+     "score": 0.9203885197639465,
+     "px": 0.14,
+     "smiles": "c1ccc2c(c1)c1cccc3c4cccc5ccc6ccc2c(c13)c6c54",
+     "formula": "C26H14",
+     "gap_to_top": 0.0
+    },
+    {
+     "rank": 2,
+     "name": "poly6_0080",
+     "score": 0.8182672262191772,
+     "px": 0.14,
+     "smiles": "c1ccc2c(c1)c1cccc3c4ccccc4c4cccc2c4c13",
+     "formula": "C24H14",
+     "gap_to_top": 0.10212129354476929
+    },
+    {
+     "rank": 3,
+     "name": "poly7_0269",
+     "score": 0.8135356903076172,
+     "px": 0.14,
+     "smiles": "c1cc2ccc3ccc4c5cccc6ccc7ccc8c(c1)c2c3c4c8c7c65",
+     "formula": "C28H14",
+     "gap_to_top": 0.10685282945632935
+    }
+   ],
+   "sidegroup": {
+    "core": "poly7_0266",
+    "best_variant": "poly7_0266__aza@21",
+    "gain": -0.002974271774291992,
+    "p_group": 0.13612369819236525,
+    "present": false
+   },
+   "image": "img/proposals_CPT_TS270.png"
+  },
+  "CPT TS267": {
+   "sample": "CPT TS267",
+   "library": "framework library + side groups",
+   "margin": 0.08851206302642822,
+   "p_correct": 0.8789751497074421,
+   "accept": true,
+   "candidates": [
+    {
+     "rank": 1,
+     "name": "poly7_0266",
+     "score": 0.8636211156845093,
+     "px": 0.14,
+     "smiles": "c1ccc2c(c1)c1cccc3c4cccc5ccc6ccc2c(c13)c6c54",
+     "formula": "C26H14",
+     "gap_to_top": 0.0
+    },
+    {
+     "rank": 2,
+     "name": "poly7_0277",
+     "score": 0.775109052658081,
+     "px": 0.14,
+     "smiles": "c1ccc2c(c1)c1ccc3ccc4ccc5ccc6ccc2c2c6c5c4c3c12",
+     "formula": "C28H14",
+     "gap_to_top": 0.08851206302642822
+    },
+    {
+     "rank": 3,
+     "name": "poly6_0072",
+     "score": 0.771237850189209,
+     "px": 0.14,
+     "smiles": "c1ccc2c(c1)cc1c3cccc4cccc(c5cccc2c51)c43",
+     "formula": "C24H14",
+     "gap_to_top": 0.09238326549530029
+    }
+   ],
+   "sidegroup": {
+    "core": "poly7_0266",
+    "best_variant": "poly7_0266__OH@12",
+    "gain": 0.009798705577850342,
+    "p_group": 0.203640506948281,
+    "present": false
+   },
+   "image": "img/proposals_CPT_TS267.png"
+  },
+  "CPT TS280": {
+   "sample": "CPT TS280",
+   "library": "framework library + side groups",
+   "margin": 0.06823194026947021,
+   "p_correct": 0.7567065567797099,
+   "accept": false,
+   "candidates": [
+    {
+     "rank": 1,
+     "name": "poly6_0080",
+     "score": 0.6313222646713257,
+     "px": 0.13,
+     "smiles": "c1ccc2c(c1)c1cccc3c4ccccc4c4cccc2c4c13",
+     "formula": "C24H14",
+     "gap_to_top": 0.0
+    },
+    {
+     "rank": 2,
+     "name": "poly6_0068",
+     "score": 0.5630903244018555,
+     "px": 0.13,
+     "smiles": "c1ccc2c(c1)c1cccc3c4cccc5ccc6ccc2c(c13)c6c54",
+     "formula": "C26H14",
+     "gap_to_top": 0.06823194026947021
+    },
+    {
+     "rank": 3,
+     "name": "poly7_0310",
+     "score": 0.5451821088790894,
+     "px": 0.13,
+     "smiles": "c1ccc2c(c1)cc1c3ccccc3c3cccc4c5ccccc5c2c1c34",
+     "formula": "C28H16",
+     "gap_to_top": 0.08614015579223633
+    }
+   ],
+   "sidegroup": {
+    "core": "poly6_0080",
+    "best_variant": "poly6_0080__aza@1",
+    "gain": 0.0019875764846801758,
+    "p_group": 0.15979122349470234,
+    "present": false
+   },
+   "image": "img/proposals_CPT_TS280.png"
+  },
+  "CPT TS518": {
+   "sample": "CPT TS518",
+   "library": "framework library + side groups",
+   "margin": 0.018223881721496582,
+   "p_correct": 0.2775837617589016,
+   "accept": false,
+   "candidates": [
+    {
+     "rank": 1,
+     "name": "poly6_0065",
+     "score": 0.7708242535591125,
+     "px": 0.13,
+     "smiles": "c1cc2ccc3ccc4ccc5cccc6c(c1)c2c3c4c56",
+     "formula": "C22H12",
+     "gap_to_top": 0.0
+    },
+    {
+     "rank": 2,
+     "name": "poly5_0018",
+     "score": 0.752600371837616,
+     "px": 0.13,
+     "smiles": "c1ccc2c(c1)c1cccc3ccc4cccc2c4c31",
+     "formula": "C20H12",
+     "gap_to_top": 0.018223881721496582
+    },
+    {
+     "rank": 3,
+     "name": "poly5_0020",
+     "score": 0.6912753582000732,
+     "px": 0.13,
+     "smiles": "c1cc2cccc3c4cccc5cccc(c(c1)c23)c54",
+     "formula": "C20H12",
+     "gap_to_top": 0.0795488953590393
+    }
+   ],
+   "sidegroup": {
+    "core": "poly6_0065",
+    "best_variant": "poly6_0065__OH@7",
+    "gain": 0.029109299182891846,
+    "p_group": 0.3471230734402586,
+    "present": false
+   },
+   "image": "img/proposals_CPT_TS518.png"
+  },
+  "CPT TS306": {
+   "sample": "CPT TS306",
+   "library": "framework library + side groups",
+   "margin": 0.009809374809265137,
+   "p_correct": 0.21276341213398256,
+   "accept": false,
+   "candidates": [
+    {
+     "rank": 1,
+     "name": "poly8_0965",
+     "score": 0.6589736342430115,
+     "px": 0.13,
+     "smiles": "c1cc2ccc3cc4ccc5ccc6ccc7ccc8c(c1)c2c3c1c4c5c6c7c81",
+     "formula": "C30H14",
+     "gap_to_top": 0.0
+    },
+    {
+     "rank": 2,
+     "name": "poly8_1132",
+     "score": 0.6491642594337463,
+     "px": 0.13,
+     "smiles": "c1ccc2c(c1)c1ccc3ccc4ccc5ccc6ccc2c2c6c5c4c3c12",
+     "formula": "C28H14",
+     "gap_to_top": 0.009809374809265137
+    },
+    {
+     "rank": 3,
+     "name": "poly6_0067",
+     "score": 0.6323180794715881,
+     "px": 0.13,
+     "smiles": "c1ccc2c(c1)cc1c3cccc4ccc5ccc6ccc2c1c6c5c43",
+     "formula": "C26H14",
+     "gap_to_top": 0.02665555477142334
+    }
+   ],
+   "sidegroup": {
+    "core": "poly8_0965",
+    "best_variant": "poly8_0965__aza@3",
+    "gain": 0.005088090896606445,
+    "p_group": 0.17620777079546748,
+    "present": false
+   },
+   "image": "img/proposals_CPT_TS306.png"
+  },
+  "CPT TS332": {
+   "sample": "CPT TS332",
+   "library": "framework library + side groups",
+   "margin": 0.005244135856628418,
+   "p_correct": 0.18253703394210694,
+   "accept": false,
+   "candidates": [
+    {
+     "rank": 1,
+     "name": "poly8_0249",
+     "score": 0.45829451084136963,
+     "px": 0.14,
+     "smiles": "c1ccc2cc3cc4c(ccc5ccc6cc7ccc8ccccc8c7cc6c54)cc3cc2c1",
+     "formula": "C34H20",
+     "gap_to_top": 0.0
+    },
+    {
+     "rank": 2,
+     "name": "poly8_1028",
+     "score": 0.4530503749847412,
+     "px": 0.14,
+     "smiles": "c1ccc2cc3c(ccc4cc5ccc6ccc7cc8ccccc8cc7c6c5cc43)cc2c1",
+     "formula": "C34H20",
+     "gap_to_top": 0.005244135856628418
+    },
+    {
+     "rank": 3,
+     "name": "poly8_1030",
+     "score": 0.4459038972854614,
+     "px": 0.13,
+     "smiles": "c1ccc2c(c1)ccc1cc3ccc4ccc5cc6ccc7ccccc7c6cc5c4c3cc12",
+     "formula": "C34H20",
+     "gap_to_top": 0.012390613555908203
+    }
+   ],
+   "sidegroup": {
+    "core": "poly8_0249",
+    "best_variant": "poly8_0249__OCH3@18_up",
+    "gain": 0.34282633662223816,
+    "p_group": 0.9999871224789738,
+    "present": true
+   },
+   "image": "img/proposals_CPT_TS332.png"
+  }
+ }
+}

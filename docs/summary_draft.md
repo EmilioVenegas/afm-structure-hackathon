@@ -35,16 +35,22 @@ A generator attaches CH3, C2H5, OH, OCH3, CHO, NH2, Cl, Br, or a ring nitrogen a
 
 So we call a side group present only if it raises the score by more than 0.09. In hard mode, 8 of 16 true groups clear that, all at the right site, 5 of 8 with the right type (Cl is called Br). Groups that change the image little (ring N, OH, NH2, single methyl) do not clear it.
 
-## Results on the unknown samples
-| Sample | Result | Margin / z | Decision |
-|---|---|---|---|
-| TOAT_exp | six-ring triangular framework (= TOAT) | +0.113 / 5.7 | accept framework |
-| TS270 (CPT mixture) | 7-ring C26H14 framework, no side group | +0.102 / 4.9 | accept |
-| TS267 (CPT mixture) | same C26H14 framework | +0.089 / 4.9 | accept (would fail a 0.10 margin) |
-| TS332 (CPT mixture) | side group with atoms above the plane (gain +0.32 to +0.36) | framework +0.005 | group present; type, site, framework open |
-| TS280, TS306, TS518 | best frameworks | +0.068 / +0.010 / +0.018 | abstain |
-| meteorite1, meteorite2 | best of 2,323 candidates at the true pixel size | +0.003 / +0.002 | abstain |
-| meteorite1 | best of 2,610 molecules with the measured formula C37H26O | +0.037 / 5.0 | abstain |
+## Proposed structures, with confidence
+Every sample gets a proposal. P(correct) is a logistic fit of "top candidate correct" against margin over all 64 calibration trials (half with the truth absent, so it assumes even odds that the answer is in the candidate list; observed: 6/32 correct below margin 0.02, 8/9 above 0.08).
+
+| Sample | Proposed structure | Margin | P(correct) | Rule |
+|---|---|---|---|---|
+| TOAT_exp | six-ring triangular framework C22H12 (= TOAT); chemistry N centre + 3 C=O first among 11 variants | +0.113 (chemistry +0.026) | 0.95 (chemistry 0.34, indicative) | accept framework |
+| TS270 (CPT mixture) | 7-ring C26H14, no side group (P(group) 0.14) | +0.102 | 0.93 | accept |
+| TS267 (CPT mixture) | same C26H14 | +0.089 | 0.88 | accept |
+| TS280 (CPT) | 6-ring C24H14 | +0.068 | 0.76 | low confidence |
+| TS518, TS306 (CPT) | C22H12, C30H14 frameworks | +0.018, +0.010 | 0.28, 0.21 | low confidence |
+| TS332 (CPT) | C34H20 framework **plus a side group with atoms above the ring plane** (gain +0.34, P(group) > 0.99; methoxy or ethyl, site unresolved) | +0.005 | 0.18 (framework) | group present |
+| meteorite0 | ring chain C27H18 | +0.017 | 0.27 | low confidence |
+| meteorite1 | C37H26O ring chain with CHO and two methyls (matches the measured formula) | +0.037 | 0.46 | low confidence |
+| meteorite2 | ring chain C30H20 | +0.002 | 0.16 | low confidence |
+
+For the meteorites the true molecules are probably not in our candidate set, so their real probability is lower than shown. Drawings and the second and third candidates are in docs/approach.html §7.9 and results/proposals.json.
 
 The CPT folder is the Auto-HR-AFM dataset (Arias, Zhang, Zahl, Hollen, J. Phys. Chem. A 2023): molecules from petroleum-based mixtures with no known answers; the annotated single rings gave the pixel size (about 0.13 Å/px). TS270 and TS267 are separate molecules that independently give the same framework, and their best pixel size stays inside a widened search range. The meteorite folders are molecules 13 and 6 of Frye-Jones et al. (Planet. Sci. J. 2026); the raw files in their deposit gave the true pixel size, and at that size no candidate family, including flattened versions of the authors' proposals, is singled out.
 

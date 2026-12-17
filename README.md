@@ -20,7 +20,9 @@ rank, and abstain unless the margin and z-score pass a rule calibrated on simula
 Calibration: the rule accepted 8/12 true and 0/12 wrong answers on clean simulations, and 0/20 true and 1/20 wrong answers
 with a perturbed simulator (1 wrong accept in 32 truth-absent trials overall). Side groups: 16/16 right group and site on clean
 simulations; with perturbed physics a wrong group gains up to +0.089, so a group is called present only above +0.09.
-Summaries are in `results/`.
+Summaries are in `results/`. Every sample also gets a proposed structure with an estimated probability of being right
+(logistic fit of top-1 correctness against margin over the 64 calibration trials): `results/proposals.json`, written by
+`afm14/proposals.py`, and section 7.9 of the page.
 
 The earlier end-to-end network (Graph-AFM, fine-tuned) scored at chance on real PTCDA and was dropped. Free mutation search
 overfit (reached a higher score than the true PTCDA with an invented molecule). See the page for these and the other limits.
