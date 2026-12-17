@@ -39,7 +39,7 @@ overfit (reached a higher score than the true PTCDA with an invented molecule). 
 - `afm14/cluster/`: Colab scripts (`colab_prep.sh`, runners, check) used for the hard-mode calibrations; the HTCondor scripts were unused (SSH blocked).
 - `afm14/evalgraph.py`, `finetune.py`, `realdata.py`, `mutate_search.py`, `abs_test.py`, `ringspacing.py`: the failed or superseded attempts, kept for the record.
 - `patches/` fixes to Graph-AFM (CPU peak finding); `colab_setup.sh` sets up Colab.
-- `afm14/identify.py` (one-command CLI: folder of slices to ranked structure, calibrated confidence, side-group check, `report.html`), `report_utils.py` (shared confidence models and RDKit helpers, also used by `proposals.py`), `sidebyside.py` (real slices next to the simulated slices of a candidate); `video/` holds the silent demo video builder (`make_video.py`), `timeline.md` and the stills.
+- `afm14/identify.py` (one-command CLI: folder of slices to ranked structure, calibrated confidence, side-group check, `report.html`), `report_utils.py` (shared confidence models and RDKit helpers, also used by `proposals.py`), `sidebyside.py` (real slices next to the simulated slices of a candidate); `video/` holds the silent CLI demo video (`demo_silent.mp4`, built by `make_video.py` + `make_figures.py`, shots in `timeline.md`, real run log in `events_TS270.jsonl`).
 
 ## Reproduce (Linux, NVIDIA GPU with OpenCL, about 8 GB)
 ```bash

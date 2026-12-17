@@ -1,56 +1,41 @@
-"""Render the silent 120 s demo video (1920x1080, 30 fps, H.264) frame by frame and write timeline.md.
+"""Render the silent CLI demo video (1920x1080, 30 fps, H.264, light theme) frame by frame and write timeline.md.
 
-usage: ~/.conda/envs/omtra/bin/python make_video.py          (run from anywhere; needs ffmpeg)
-Inputs: stills in video/stills/, repo/docs/img/*, afm14/runs/identify/cpt_CPT_TS270|TS332/{events.jsonl,report.json,sbs_*.png}
+usage: ~/.conda/envs/omtra/bin/python make_video.py          (needs ffmpeg)
+Inputs: afm14/runs/identify/cpt_CPT_TS270|TS332/{report.json,sbs_*.png}, video/events_TS270.jsonl (log of the real run),
+        figures from make_figures.py
 Output: video/demo_silent.mp4 (no audio), video/timeline.md
 """
 import json, os, subprocess
-import numpy as np
 from PIL import Image, ImageDraw, ImageFont
-from rdkit import Chem
-from rdkit.Chem import rdMolDescriptors
+import make_figures
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, '..'))
 AFM = os.path.abspath(os.path.join(REPO, '..', 'afm14'))
-W, H, FPS, DUR, XF = 1920, 1080, 30, 120, 0.5
-BG, BAR = (13, 17, 23), (22, 27, 34)
+W, H, FPS, XF = 1920, 1080, 30, 0.5
+BG, BAR, INK, MUTED = (255, 255, 255), (246, 248, 250), (31, 35, 40), (101, 109, 118)
+BLUE, GREEN, AMBER = (9, 105, 218), (26, 127, 55), (154, 103, 0)
 FD = '/usr/share/fonts/TTF/'
 font = lambda f, s: ImageFont.truetype(FD + f, s)
 F_REG, F_BOLD, F_MONO = 'DejaVuSans.ttf', 'DejaVuSans-Bold.ttf', 'DejaVuSansMono.ttf'
 
 RUN = lambda t: os.path.join(AFM, 'runs', 'identify', f'cpt_CPT_{t}')
-rep270 = json.load(open(os.path.join(RUN('TS270'), 'report.json')))
 rep332 = json.load(open(os.path.join(RUN('TS332'), 'report.json')))
-c0 = rep270['candidates'][0]
-n_rings = rdMolDescriptors.CalcNumRings(Chem.MolFromSmiles(c0['smiles']))
 sg = rep332['sidegroup']
-CAP = dict(
-    bare=f'TS332, bare framework: the bright spot is not explained (score {sg["bare_score"]:.2f})',
-    group=f'TS332 with a raised side group: score {sg["best_score"]:.2f}, group {"present" if sg["present"] else "not detected"}, type unresolved',
-    verdict=f'TS270: {n_rings}-ring {c0["formula"]}, P(correct) {rep270["p_correct"]:.2f}, {"accepted" if rep270["accept"] else "abstain"}',
-)
+FIG = lambda n: os.path.join(HERE, 'figs', n)
 
-S = lambda *p: os.path.join(HERE, 'stills', *p)
-D_IMG = lambda *p: os.path.join(REPO, 'docs', 'img', *p)
 # (start, end, kind, payload, caption, script paragraph)
 SHOTS = [
-    (0, 4, 'card', ['Challenge 1.4: molecular structure from NC-AFM', 'Team 6 · Emilio Alonso Venegas Hernandez · INM Saarbrücken',
-                    'github.com/EmilioVenegas/afm-structure-hackathon'], None, '0:00–0:15 The problem'),
-    (4, 9.5, 'still', D_IMG('real_samples.png'), 'Input: stacks of Δf images at several tip heights, no pixel size, burned-in labels', '0:00–0:15 The problem'),
-    (9.5, 15, 'still', os.path.join(AFM, 'cpt_all.png'), 'Mixture molecules (Auto-HR-AFM data): flat cores and side groups', '0:00–0:15 The problem'),
-    (15, 30, 'still', S('s6_baseline.png'), 'A trained network did no better than random atom placements on real PTCDA', '0:15–0:30 What failed'),
-    (30, 44, 'terminal', os.path.join(RUN('TS270'), 'events.jsonl'), 'One command: simulate 1,101 candidate molecules with PPAFM and rank them', '0:30–0:50 The method'),
-    (44, 50, 'still', os.path.join(RUN('TS270'), 'sbs_top1.png'), 'Real slices (top) vs simulated slices of the best candidate (bottom)', '0:30–0:50 The method'),
-    (50, 63, 'still', S('s72_hard.png'), 'Calibration: true molecule present vs absent, including perturbed tip physics', '0:50–1:15 Confidence'),
-    (63, 75, 'still', D_IMG('calibration_2d.png'), 'Accept only if margin ≥ 0.07 and z ≥ 4; 1 wrong accept in 32 truth-absent trials', '0:50–1:15 Confidence'),
-    (75, 84, 'still', S('s77_sgcal.png'), 'Side groups: CH3, C2H5, OH, OCH3, CHO, NH2, Cl, Br, ring N at every edge site', '1:15–1:40 Side groups'),
-    (84, 92, 'still', os.path.join(RUN('TS332'), 'sbs_bare.png'), CAP['bare'], '1:15–1:40 Side groups'),
-    (92, 100, 'still', os.path.join(RUN('TS332'), 'sbs_group.png'), CAP['group'], '1:15–1:40 Side groups'),
-    (100, 106, 'still', S('rep270_verdict.png'), CAP['verdict'], '1:40–2:00 The unknowns'),
-    (106, 111, 'still', D_IMG('toat_top1.png'), 'TOAT_exp: blind pick = the published TOAT framework', '1:40–2:00 The unknowns'),
-    (111, 120, 'still', S('s79_table.png'), 'Every sample gets a proposal and a calibrated confidence', '1:40–2:00 The unknowns'),
+    (0, 4, 'card', ['Challenge 1.4: molecular structure from NC-AFM', 'One command: from AFM images to a structure and a confidence'], None, 'Intro'),
+    (4, 24, 'terminal', os.path.join(HERE, 'events_TS270.jsonl'), 'One command: simulate 1,101 candidate molecules with PPAFM and rank them', 'The command'),
+    (24, 34, 'still', FIG('sbs_top1_TS270.png'), 'Real image, simulated image of the best candidate, and their overlay', 'The match'),
+    (34, 46, 'still', FIG('verdict_TS270.png'), 'Result for TS270: a structure and how sure we are', 'The result'),
+    (46, 54, 'still', FIG('sbs_bare_TS332.png'), 'TS332, bare framework: the bright spot is not explained', 'Side groups'),
+    (54, 62, 'still', FIG('sbs_group_TS332.png'), 'TS332 with a raised side group: the bright spot is explained', 'Side groups'),
+    (62, 72, 'still', FIG('sidegroup_TS332.png'), f'The score gain (+{sg["gain"]:.2f}) is far above the 0.09 needed to call a side group present', 'Side groups'),
+    (72, 78, 'card', ['identify.py', 'Team 6 · Emilio Alonso Venegas Hernandez · INM Saarbrücken', 'github.com/EmilioVenegas/afm-structure-hackathon'], None, 'Outro'),
 ]
+DUR = SHOTS[-1][1]
 
 
 def fit_font(text, name, size, maxw):
@@ -63,19 +48,19 @@ def fit_font(text, name, size, maxw):
 
 
 def caption_bar(text):
-    im = Image.new('RGB', (W, H - 1000), BAR)
-    ImageDraw.Draw(im).text((40, 40), text, font=fit_font(text, F_REG, 34, W - 80), fill='white', anchor='lm')
+    im = Image.new('RGB', (W, H - 1000), BAR); d = ImageDraw.Draw(im)
+    d.line((0, 0, W, 0), fill=(208, 215, 222), width=2)
+    d.text((40, 40), text, font=fit_font(text, F_REG, 34, W - 80), fill=INK, anchor='lm')
     return im
 
 
 def make_card(lines):
     im = Image.new('RGB', (W, H), BG); d = ImageDraw.Draw(im)
     sizes = [64] + [38] * (len(lines) - 1)
-    gap = 28
-    total = sum(sizes) + gap * (len(lines) - 1)
-    y = (H - total) // 2
+    gap = 30
+    y = (H - (sum(sizes) + gap * (len(lines) - 1))) // 2
     for i, (t, s) in enumerate(zip(lines, sizes)):
-        d.text((W // 2, y + s // 2), t, font=fit_font(t, F_BOLD if i == 0 else F_REG, s, W - 100), fill='white' if i == 0 else (200, 208, 216), anchor='mm')
+        d.text((W // 2, y + s // 2), t, font=fit_font(t, F_BOLD if i == 0 else F_REG, s, W - 100), fill=INK if i == 0 else MUTED, anchor='mm')
         y += s + gap
     return im
 
@@ -124,7 +109,7 @@ class Shot:
         return self.render_terminal(t)
 
     def render_terminal(self, t):
-        im = Image.new('RGB', (W, H), BG); d = ImageDraw.Draw(im)
+        im = Image.new('RGB', (W, H), (246, 248, 250)); d = ImageDraw.Draw(im)
         typed = self.cmd[:int(len(self.cmd) * min(1.0, t / 1.8))]
         lines = [(self.prompt + typed, 'prompt')]
         if t >= 2.0:
@@ -137,43 +122,45 @@ class Shot:
                 txt = txt[:139] + '…'
             y = -4 + 28 * i
             if kind == 'prompt':
-                d.text((40, y), self.prompt, font=self.fm, fill=(63, 185, 80)); d.text((40 + cw * len(self.prompt), y), txt[len(self.prompt):], font=self.fm, fill=(230, 237, 243))
+                d.text((40, y), self.prompt, font=self.fm, fill=GREEN); d.text((40 + cw * len(self.prompt), y), txt[len(self.prompt):], font=self.fm, fill=INK)
                 continue
-            col = (139, 148, 158) if txt.startswith('  │') else (230, 237, 243)
-            if 'step ' in txt and '/6:' in txt: col = (88, 166, 255)
-            elif 'ACCEPT' in txt or '-> present' in txt or 'report:' in txt: col = (63, 185, 80)
-            elif 'low confidence' in txt or '-> none' in txt: col = (210, 153, 34)
+            col = MUTED if txt.startswith('  │') else INK
+            if 'step ' in txt and '/6:' in txt: col = BLUE
+            elif 'ACCEPT' in txt or '-> present' in txt or 'report:' in txt: col = GREEN
+            elif 'low confidence' in txt or '-> none' in txt: col = AMBER
             d.text((40, y), txt, font=self.fm, fill=col)
         if int(t * 2) % 2 == 0 and t < 2.0 + self.span + 0.4:
             y = -4 + 28 * (len(lines) - 1)
-            d.rectangle((40 + cw * len(lines[-1][0]), y + 3, 40 + cw * len(lines[-1][0]) + cw, y + 27), fill=(230, 237, 243))
+            x = 40 + cw * len(lines[-1][0])
+            d.rectangle((x, y + 3, x + cw, y + 27), fill=INK)
         im.paste(self.bar, (0, 1000))
         return im
 
 
 def timeline_md(shots):
     rows = '\n'.join(f'| {s.start:g}–{s.end:g} | {s.kind}: `{os.path.relpath(s.payload, REPO) if isinstance(s.payload, str) else s.payload[0]}` | {s.caption or "–"} | {s.para} |' for s in shots)
-    return f'''# Demo video timeline (silent, 120 s)
+    return f'''# Demo video timeline (silent, {DUR} s)
 
-`demo_silent.mp4`: 1920×1080, 30 fps, H.264, no audio. Narration text: `docs/video_script.md`; its six paragraphs line up with the shots below.
+`demo_silent.mp4`: 1920×1080, 30 fps, H.264, light theme, no audio. Narration text: `docs/video_script.md` (one paragraph per block below).
 
 Record narration to these timestamps; mux with
 `ffmpeg -i demo_silent.mp4 -i narration.wav -c:v copy -c:a aac -shortest demo.mp4`
 
-| Start–end (s) | Shot | Caption | Script paragraph spoken over it |
+| Start–end (s) | Shot | Caption | Script paragraph |
 |---|---|---|---|
 {rows}
 
-Segments of the script: 0:00–0:15 problem (shots 1–3), 0:15–0:30 what failed, 0:30–0:50 method (terminal run, then real vs simulated),
-0:50–1:15 confidence, 1:15–1:40 side groups, 1:40–2:00 the unknowns. Rebuild with `~/.conda/envs/omtra/bin/python video/make_video.py`.
+The terminal shot replays the real log of `identify.py cpt_CPT_TS270 --sidegroups` (`events_TS270.jsonl`), time-compressed.
+Rebuild with `~/.conda/envs/omtra/bin/python video/make_video.py` (regenerates `figs/` first).
 '''
 
 
 def main():
+    make_figures.main()
     shots = [Shot(*s) for s in SHOTS]
     n = FPS * DUR
     cmd = ['ffmpeg', '-y', '-v', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-',
-           '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '18', '-movflags', '+faststart', os.path.join(HERE, 'demo_silent.mp4')]
+           '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '20', '-movflags', '+faststart', os.path.join(HERE, 'demo_silent.mp4')]
     ff = subprocess.Popen(cmd, stdin=subprocess.PIPE)
     for f in range(n):
         T = f / FPS
@@ -185,8 +172,7 @@ def main():
             i -= 1; a = (T - (shots[i].end - XF / 2)) / XF
         im = shots[i].render(T - shots[i].start)
         if a > 0:
-            nxt = shots[i + 1].render(T - shots[i + 1].start)
-            im = Image.blend(im, nxt, a)
+            im = Image.blend(im, shots[i + 1].render(T - shots[i + 1].start), a)
         ff.stdin.write(im.tobytes())
         if f % 300 == 0:
             print('frame', f, '/', n, flush=True)

@@ -1,0 +1,69 @@
+{"t": 0.0, "line": "[identify] step 1/6: load"}
+{"t": 0.0, "line": "[identify]   folder      /home/emilio/Documents/hackaton/hrafm/cpt_CPT_TS332"}
+{"t": 0.0, "line": "[identify]   slices      2  frame sizes {'178x183': 2}"}
+{"t": 0.01, "line": "[identify]   library     library/polyhex/*.xyz  (1101 candidates)"}
+{"t": 0.01, "line": "[identify]   done in 0.0 s"}
+{"t": 0.01, "line": "[identify] step 2/6: score frameworks (PPAFM simulation of every candidate, correlation over scale, rotation, mirror, shift)"}
+{"t": 0.99, "line": "  \u2502 config {'mask_labels': True, 'linear': True, 'lock_xy': False, 'sign': 'abs'} tip {'klat': 0.25, 'qscale': 1.0, 'amp': 1.0, 'blur': 1.5}"}
+{"t": 1.22, "line": "  \u2502 1101 candidates, scales [0.11, 0.12, 0.13, 0.14]"}
+{"t": 66.95, "line": "  \u2502   100/1101  66s"}
+{"t": 133.06, "line": "  \u2502   200/1101  132s"}
+{"t": 199.14, "line": "  \u2502   300/1101  198s"}
+{"t": 265.73, "line": "  \u2502   400/1101  264s"}
+{"t": 332.22, "line": "  \u2502   500/1101  331s"}
+{"t": 399.0, "line": "  \u2502   600/1101  398s"}
+{"t": 465.73, "line": "  \u2502   700/1101  464s"}
+{"t": 532.47, "line": "  \u2502   800/1101  531s"}
+{"t": 598.92, "line": "  \u2502   900/1101  597s"}
+{"t": 665.37, "line": "  \u2502   1000/1101  664s"}
+{"t": 732.02, "line": "  \u2502   1100/1101  731s"}
+{"t": 936.48, "line": "  \u2502 TOP 10 (name, stage-2 score, dist, px, angle, mirror, stage-1 z)"}
+{"t": 936.48, "line": "  \u2502   poly8_0249.xyz         0.4590 d=4.8 px=0.14 ang=129 mir=False z1=3.7"}
+{"t": 936.48, "line": "  \u2502   poly8_1028.xyz         0.4563 d=5.0 px=0.14 ang=246 mir=False z1=3.5"}
+{"t": 936.48, "line": "  \u2502   poly7_0004.xyz         0.4532 d=4.8 px=0.13 ang=177 mir=False z1=2.8"}
+{"t": 936.48, "line": "  \u2502   poly8_0724.xyz         0.4498 d=4.8 px=0.13 ang=255 mir=True z1=2.1"}
+{"t": 936.48, "line": "  \u2502   poly8_0474.xyz         0.4485 d=5.4 px=0.13 ang=255 mir=True z1=2.0"}
+{"t": 936.48, "line": "  \u2502   poly7_0252.xyz         0.4479 d=5.2 px=0.14 ang=246 mir=False z1=3.2"}
+{"t": 936.48, "line": "  \u2502   poly8_1030.xyz         0.4473 d=5.0 px=0.13 ang=114 mir=False z1=3.3"}
+{"t": 936.48, "line": "  \u2502   poly8_1018.xyz         0.4457 d=4.8 px=0.14 ang=123 mir=True z1=3.2"}
+{"t": 936.48, "line": "  \u2502   poly8_1029.xyz         0.4452 d=5.2 px=0.14 ang=114 mir=True z1=3.2"}
+{"t": 936.48, "line": "  \u2502   poly8_0004.xyz         0.4424 d=4.8 px=0.14 ang=177 mir=False z1=2.4"}
+{"t": 936.87, "line": "[identify]   done in 936.9 s"}
+{"t": 936.87, "line": "[identify] step 3/6: rank"}
+{"t": 936.87, "line": "[identify]   #1 poly8_0249               C34H20     0.458"}
+{"t": 936.88, "line": "[identify]   #2 poly8_1028               C34H20     0.453"}
+{"t": 936.88, "line": "[identify]   #3 poly8_1030               C34H20     0.446"}
+{"t": 936.88, "line": "[identify]   margin +0.005  z 3.7  P(correct) 0.18  -> low confidence"}
+{"t": 936.88, "line": "[identify]   done in 0.0 s"}
+{"t": 936.88, "line": "[identify] step 4/6: side groups (CH3, C2H5, OH, OCH3, CHO, NH2, Cl, Br, ring N at every edge site)"}
+{"t": 1010.51, "line": "  \u2502 embed failed poly8_1030 CHO@20"}
+{"t": 1032.51, "line": "[identify]   552 side-group variants for the top 3 frameworks"}
+{"t": 1033.34, "line": "  \u2502 config {'mask_labels': True, 'linear': True, 'lock_xy': False, 'sign': 'abs'} tip {'klat': 0.25, 'qscale': 1.0, 'amp': 1.0, 'blur': 1.5}"}
+{"t": 1035.33, "line": "  \u2502 552 candidates, scales [0.11, 0.12, 0.13, 0.14]"}
+{"t": 1102.61, "line": "  \u2502   100/552  67s"}
+{"t": 1169.65, "line": "  \u2502   200/552  134s"}
+{"t": 1236.75, "line": "  \u2502   300/552  201s"}
+{"t": 1303.86, "line": "  \u2502   400/552  268s"}
+{"t": 1370.91, "line": "  \u2502   500/552  335s"}
+{"t": 1610.37, "line": "  \u2502 TOP 10 (name, stage-2 score, dist, px, angle, mirror, stage-1 z)"}
+{"t": 1610.37, "line": "  \u2502   poly8_0249__OCH3@18_up.xyz 0.7690 d=5.0 px=0.11 ang=186 mir=False z1=1.6"}
+{"t": 1610.37, "line": "  \u2502   poly8_0249__C2H5@16_up.xyz 0.7654 d=4.8 px=0.11 ang=195 mir=True z1=1.6"}
+{"t": 1610.37, "line": "  \u2502   poly8_1028__C2H5@28_flat.xyz 0.7633 d=4.8 px=0.12 ang=135 mir=True z1=1.6"}
+{"t": 1610.37, "line": "  \u2502   poly8_0249__C2H5@18_up.xyz 0.7612 d=4.8 px=0.11 ang=189 mir=False z1=1.6"}
+{"t": 1610.37, "line": "  \u2502   poly8_1030__CHO@21.xyz 0.7612 d=4.8 px=0.13 ang=99 mir=False z1=1.5"}
+{"t": 1610.37, "line": "  \u2502   poly8_0249__OCH3@16_up.xyz 0.7596 d=4.8 px=0.11 ang=195 mir=True z1=1.6"}
+{"t": 1610.37, "line": "  \u2502   poly8_1028__OCH3@28_flat.xyz 0.7573 d=5.0 px=0.11 ang=135 mir=True z1=1.6"}
+{"t": 1610.37, "line": "  \u2502   poly8_1028__OCH3@2_up.xyz 0.7572 d=4.8 px=0.11 ang=303 mir=False z1=1.5"}
+{"t": 1610.37, "line": "  \u2502   poly8_1028__OCH3@31_flat.xyz 0.7567 d=5.0 px=0.11 ang=351 mir=False z1=1.6"}
+{"t": 1610.37, "line": "  \u2502   poly8_0249__OCH3@12_up.xyz 0.7567 d=5.2 px=0.11 ang=186 mir=True z1=1.5"}
+{"t": 1610.74, "line": "[identify]   best side-group variant poly8_0249__OCH3@18_up gain +0.343 P(group) 1.00 -> present"}
+{"t": 1610.74, "line": "[identify]   done in 673.9 s"}
+{"t": 1610.74, "line": "[identify] step 5/6: real vs simulated slices"}
+{"t": 1612.71, "line": "  \u2502 saved /home/emilio/Documents/hackaton/afm14/runs/identify/cpt_CPT_TS332/sbs_top1.png"}
+{"t": 1615.34, "line": "  \u2502 saved /home/emilio/Documents/hackaton/afm14/runs/identify/cpt_CPT_TS332/sbs_rank10.png"}
+{"t": 1618.08, "line": "  \u2502 saved /home/emilio/Documents/hackaton/afm14/runs/identify/cpt_CPT_TS332/sbs_group.png"}
+{"t": 1620.67, "line": "  \u2502 saved /home/emilio/Documents/hackaton/afm14/runs/identify/cpt_CPT_TS332/sbs_bare.png"}
+{"t": 1621.17, "line": "[identify]   done in 10.4 s"}
+{"t": 1621.17, "line": "[identify] step 6/6: report"}
+{"t": 1621.2, "line": "[identify]   done in 0.0 s"}
+{"t": 1621.2, "line": "[identify] report: /home/emilio/Documents/hackaton/afm14/runs/identify/cpt_CPT_TS332/report.html"}

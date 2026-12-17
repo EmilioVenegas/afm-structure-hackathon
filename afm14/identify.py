@@ -177,11 +177,11 @@ def main():
             log(f'  warning: {png} not produced; the report omits it')
 
     r10 = min(9, len(D) - 1)
-    sbs(CORE, D[0][0], 'sbs_top1.png', f'rank 1: {top}  score {D[0][1]:.3f}')
-    sbs(CORE, D[r10][0], 'sbs_rank10.png', f'rank {r10 + 1} (wrong candidate): {D[r10][0].removesuffix(".xyz")}  score {D[r10][1]:.3f}')
+    sbs(CORE, D[0][0], 'sbs_top1.png', f'Best candidate: {top}   score {D[0][1]:.2f}')
+    sbs(CORE, D[r10][0], 'sbs_rank10.png', f'Rank {r10 + 1} (wrong candidate): {D[r10][0].removesuffix(".xyz")}   score {D[r10][1]:.2f}')
     if sgres and sgres['present']:
-        sbs(SG, best_name, 'sbs_group.png', f'{top} with side group {sgres["best_variant"].split("__")[1]}  score {sgres["best_score"]:.3f}')
-        sbs(SG, top + '__H.xyz', 'sbs_bare.png', f'{top}, bare framework  score {sgres["bare_score"]:.3f}')
+        sbs(SG, best_name, 'sbs_group.png', f'With a side group ({sgres["best_variant"].split("__")[1]})   score {sgres["best_score"]:.2f}')
+        sbs(SG, top + '__H.xyz', 'sbs_bare.png', f'Bare framework: {top}   score {sgres["bare_score"]:.2f}')
     done()
 
     step(6, 'report')
@@ -223,12 +223,12 @@ def write_html(out, base, a, imgs, rep, cands, sgres, sg_msg):
         else:
             sg = f'<section id="sidegroup"><h2>Side group check</h2><p>{sg_msg}</p></section>'
     html = f'''<!doctype html><html><head><meta charset="utf-8"><title>Structure proposal: {base}</title><style>
-body{{background:#0d1117;color:#e6edf3;font-family:system-ui,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;max-width:1100px;margin:0 auto;padding:24px 32px;line-height:1.5}}
-h1{{margin:0}} h2{{border-bottom:1px solid #30363d;padding-bottom:4px;margin-top:36px}} .sub{{color:#8b949e}}
-img{{max-width:100%;border-radius:4px}} figure{{margin:12px 0}} figcaption{{color:#8b949e;font-size:14px}}
+body{{background:#ffffff;color:#1f2328;font-family:system-ui,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;max-width:1100px;margin:0 auto;padding:24px 32px;line-height:1.5}}
+h1{{margin:0}} h2{{border-bottom:1px solid #d0d7de;padding-bottom:4px;margin-top:36px}} .sub{{color:#656d76}}
+img{{max-width:100%;border-radius:4px}} figure{{margin:12px 0}} figcaption{{color:#656d76;font-size:14px}}
 #input img{{height:140px;margin-right:8px}} .big{{font-size:30px;font-weight:600}} .pair{{display:flex;gap:16px}} .pair figure{{flex:1}}
-.badge{{padding:3px 12px;border-radius:12px;font-weight:700;font-size:16px;color:#0d1117;vertical-align:middle}} .ok{{background:#3fb950}} .warn{{background:#d29922}}
-table{{border-collapse:collapse;width:100%}} td,th{{border-bottom:1px solid #30363d;padding:6px 10px;text-align:left}} code{{font-size:12px;word-break:break-all}}
+.badge{{padding:3px 12px;border-radius:12px;font-weight:700;font-size:16px;color:#ffffff;vertical-align:middle}} .ok{{background:#1a7f37}} .warn{{background:#bf8700}}
+table{{border-collapse:collapse;width:100%}} td,th{{border-bottom:1px solid #d0d7de;padding:6px 10px;text-align:left}} code{{font-size:12px;word-break:break-all}}
 </style></head><body>
 <section id="header"><h1>Structure proposal: {base}</h1>
 <div class="sub">library {rep["settings"]["library"]} · scales {rep["settings"]["scales"]} · size {rep["settings"]["size"] or "all frames"} · {datetime.date.today().isoformat()}</div></section>

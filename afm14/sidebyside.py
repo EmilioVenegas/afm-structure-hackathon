@@ -51,11 +51,21 @@ for k in range(real.shape[0]):
     s = s * (np.sign((r * s).sum()) or 1.0)
     R_.append(nz(r)); S_.append(nz(s))
 n = len(R_)
-wide = n < 3   # CPT stacks often have only 1-2 images: use larger panels
-fig, ax = plt.subplots(2, n, figsize=(4.5 * n, 8.4) if wide else (2.6 * n, 6)); fig.patch.set_facecolor('#0d1117')
-ax = np.asarray(ax).reshape(2, n)
-for k in range(n):
-    for row, img, t in ((0, R_[k], f'real, height {k + 1}'), (1, S_[k], 'simulated')):
-        ax[row, k].imshow(crop(img), cmap='gray', vmin=-2.5, vmax=2.5); ax[row, k].axis('off'); ax[row, k].set_title(t, color='white', fontsize=11)
-fig.suptitle(a.title or f'{name.removesuffix(".xyz")} score {score:.3f}  px {px} Å  d {d} Å', color='white', fontsize=14)
+INK = '#1f2328'
+title = a.title or f'{name.removesuffix(".xyz")} score {score:.3f}  px {px} Å  d {d} Å'
+if n < 3:   # CPT stacks often have only 1-2 images: one row per real slice, [real | simulated | overlay], landscape
+    fig, ax = plt.subplots(n, 3, figsize=(13.5, 4.5 * n + 0.9), squeeze=False)
+    for k in range(n):
+        r, s = crop(R_[k]), crop(S_[k])
+        rgb = np.zeros(r.shape + (3,)); rgb[..., 0] = np.clip(r / 4 + .5, 0, 1); rgb[..., 1] = np.clip(s / 4 + .5, 0, 1); rgb[..., 2] = np.clip((s + r) / 8 + .25, 0, 1)
+        for col, (img, t) in enumerate(((r, 'real' if n == 1 else f'real, height {k + 1}'), (s, 'simulated'), (rgb, 'overlay: red real, green simulated'))):
+            ax[k, col].imshow(img, cmap='gray', vmin=-2.5, vmax=2.5); ax[k, col].axis('off'); ax[k, col].set_title(t, color=INK, fontsize=16, pad=8)
+else:
+    fig, ax = plt.subplots(2, n, figsize=(2.6 * n, 6))
+    ax = np.asarray(ax).reshape(2, n)
+    for k in range(n):
+        for row, img, t in ((0, R_[k], f'real, height {k + 1}'), (1, S_[k], 'simulated')):
+            ax[row, k].imshow(crop(img), cmap='gray', vmin=-2.5, vmax=2.5); ax[row, k].axis('off'); ax[row, k].set_title(t, color=INK, fontsize=11)
+fig.patch.set_facecolor('white')
+fig.suptitle(title, color=INK, fontsize=20 if n < 3 else 14, fontweight='bold')
 fig.tight_layout(); fig.savefig(a.out, dpi=110, facecolor=fig.get_facecolor()); print('saved', a.out)

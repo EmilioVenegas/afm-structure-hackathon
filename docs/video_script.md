@@ -1,36 +1,39 @@
-# 2-minute video script, challenge 1.4
+# CLI demo video script, challenge 1.4
 
-Timings are for a spoken read at a normal pace (about 150 words/min, roughly 300 words total). Show the matching part of `docs/approach.html` while speaking.
+78 seconds, silent video `video/demo_silent.mp4` (timestamps and shots in `video/timeline.md`). About 190 words at a normal pace. Record narration to these timestamps.
 
 ---
 
-**0:00–0:15: The problem** *(section 1 images, then the CPT montage or `real_samples.png`)*
+**0:00–0:04: Intro** *(title card)*
 
-"An atomic force microscope with a CO molecule on its tip images one molecule at a time, at several heights. The task: work out the atoms and how they connect, including side groups that stick out of the plane, and say how sure we are."
+"Challenge 1.4: finding a molecule's structure from its AFM image. One command does it."
 
-**0:15–0:30: What failed** *(section 6, chance-baseline table)*
+**0:04–0:24: The command** *(terminal: identify.py run)*
 
-"A neural network trained on simulated images did no better on real PTCDA than random atom placements. So we changed approach."
+"We point the program at a folder of AFM images. It simulates all 1,101 candidate molecules with PPAFM and compares every simulation with the real image, over scale, rotation, mirror and shift. This is the real run, sped up: about eighteen minutes on a laptop GPU."
 
-**0:30–0:50: The method** *(terminal: identify.py run, then real vs simulated slices)*
+**0:24–0:34: The match** *(real, simulated, overlay)*
 
-"Going from a molecule to its image is physics we can compute. One command simulates every candidate with PPAFM and ranks them by how well they match the real stack, over scale, rotation, mirror and shift. Here are the real slices next to the simulated ones of the winner."
+"Real image on the left, the simulation of the winning molecule in the middle, and the overlay on the right. The ring pattern lines up."
 
-**0:50–1:15: Confidence** *(section 7.2 tables)*
+**0:34–0:46: The result** *(structure, probability, ACCEPT)*
 
-"PTCDA and phthalocyanine come back first. Then we calibrated on simulated stacks, with the true molecule present and with it removed, including a hard mode with perturbed tip physics. The rule accepts an answer only with a margin of at least 0.07. Over 32 trials without the truth it accepted one wrong answer, so it is conservative but not perfect, and we say so."
+"The answer is a seven-ring molecule, C26H14, with a calibrated 93 percent chance of being right. The program accepts an answer only when its lead over the runner-up is at least 0.07. Here it is 0.10."
 
-**1:15–1:40: Side groups** *(section 7.7 tables)*
+**0:46–1:02: Side groups** *(TS332, bare vs with group)*
 
-"For side groups, we attach methyl, ethyl, hydroxyl, methoxy, aldehyde, amine, chlorine, bromine or ring nitrogen at every edge position. In simulation the scorer finds the right group and site; under perturbed physics we only call a group present if it raises the score by more than 0.09. On a real mixture molecule, TS332, a raised side group lifts the score by over 0.3: the group is clearly there, its exact type is not resolved."
+"A second sample, TS332, has a bright spot that the bare ring framework cannot explain. Add a side group raised above the plane and the match jumps from 0.42 to 0.76."
 
-**1:40–2:00: The unknowns** *(section 7.4 TOAT figure, then the meteorite table)*
+**1:02–1:12: The verdict on the group** *(bar chart)*
 
-"Blind, it picked a six-ring triangle for TOAT_exp, which turned out to be the published molecule TOAT. Two mixture molecules get the same seven-ring framework. The meteorite molecules are not singled out by any candidate, even with their measured formula, so the supported answer there is to abstain."
+"That gain is far above the 0.09 needed to call a side group present, so the program reports one. It cannot yet say which group it is."
+
+**1:12–1:18: Outro** *(end card)*
+
+"Team 6, challenge 1.4. Everything is in the repository, behind one command."
 
 ---
 
 ## Recording notes
-- Screen-record `docs/approach.html` and scroll to the sections named above.
-- Required on screen at some point: Team 6, Emilio Alonso Venegas Hernandez, challenge 1.4, and the repo URL.
-- To cut time, drop the second sentence of the 1:40 block.
+- Required on screen at some point: Team 6, Emilio Alonso Venegas Hernandez, challenge 1.4, and the repo URL (end card).
+- The 0.42 and 0.76 scores and the 93 percent come from the real runs of `identify.py` on TS332 and TS270.
