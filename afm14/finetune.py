@@ -155,18 +155,14 @@ def main():
     ap.add_argument('--no_aug', action='store_true')
     ap.add_argument('--planar_frac', type=float, default=0.7)
     ap.add_argument('--init', default='random')
-    ap.add_argument('--workers', type=int, default=min(6, max(1, (os.cpu_count() or 2) - 2)))
+    ap.add_argument('--workers', type=int, default=6)
     ap.add_argument('--prefetch', type=int, default=4)
     a = ap.parse_args()
     os.makedirs(a.out, exist_ok=True)
     dev = 'cuda'
     random.seed(1); np.random.seed(1); torch.manual_seed(1)
 
-    import pyopencl as cl
-    plats = [p.name for p in cl.get_platforms()]
-    ip = next((i for i, n in enumerate(plats) if 'NVIDIA' in n), 0)
-    print('OpenCL platforms:', plats, '-> using', plats[ip], flush=True)
-    env = oclu.OCLEnvironment(i_platform=ip); FFcl.init(env); oclr.init(env)
+    env = oclu.OCLEnvironment(i_platform=0); FFcl.init(env); oclr.init(env)
     af = AFMulator(pixPerAngstrome=20, lvec=np.array([[0, 0, 0], [20, 0, 0], [0, 20, 0], [0, 0, 5.]]),
                    scan_dim=(128, 128, 20), scan_window=((2, 2, 6), (18, 18, 8)), amplitude=1.0, df_steps=10, initFF=True)
     af.npbc = (0, 0, 0)
